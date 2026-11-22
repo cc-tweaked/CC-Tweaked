@@ -38,7 +38,7 @@ public class EMIComputerCraft implements EmiPlugin {
     private static Comparison compareStacks(BiPredicate<ItemStack, ItemStack> test) {
         return Comparison.of((left, right) -> {
             ItemStack leftStack = left.getItemStack(), rightStack = right.getItemStack();
-            return leftStack.getItem() == rightStack.getItem() && test.test(leftStack, rightStack);
+            return ItemStack.isSameItem(leftStack, rightStack) && test.test(leftStack, rightStack);
         });
     }
 }

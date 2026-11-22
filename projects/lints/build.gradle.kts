@@ -19,6 +19,7 @@ repositories {
 dependencies {
     implementation(libs.kotlin.stdlib)
     implementation(libs.errorProne.api)
+    implementation(libs.errorProne.core)
     implementation(libs.nullAway)
 
     testImplementation(libs.bundles.test)

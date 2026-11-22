@@ -257,8 +257,7 @@ public class TurtleBrain implements TurtleAccessInternal {
             // We use Block.UPDATE_CLIENTS here to ensure that neighbour updates caused in Block.updateNeighbourShapes
             // are sent to the client. We want to avoid doing a full block update until the turtle state is copied over.
             if (world.setBlock(pos, newState, Block.UPDATE_CLIENTS)) {
-                var block = world.getBlockState(pos).getBlock();
-                if (block == oldBlock.getBlock()) {
+                if (world.getBlockState(pos).is(oldBlock.getBlock())) {
                     var newTile = world.getBlockEntity(pos);
                     if (newTile instanceof TurtleBlockEntity newTurtle) {
                         // Copy the old turtle state into the new turtle

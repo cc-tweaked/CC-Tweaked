@@ -244,7 +244,7 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
     @ForgeOverride
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged
-            || oldStack.getItem() != newStack.getItem()
+            || !ItemStack.isSameItem(oldStack, newStack)
             || oldStack.getCount() != newStack.getCount()
             || getComputerID(oldStack) != getComputerID(newStack);
 

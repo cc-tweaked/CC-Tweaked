@@ -64,7 +64,7 @@ public final class PrintoutRecipe extends CustomRecipe {
                         numPages += PrintoutItem.getPageCount(stack);
                         numPrintouts++;
                         printoutFound = true;
-                    } else if (stack.getItem() == Items.PAPER) {
+                    } else if (stack.is(Items.PAPER)) {
                         if (printouts == null) {
                             printouts = new ItemStack[9];
                         }
