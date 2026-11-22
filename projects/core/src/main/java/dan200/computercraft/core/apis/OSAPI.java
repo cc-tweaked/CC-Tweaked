@@ -307,7 +307,7 @@ public class OSAPI implements ILuaAPI {
     @LuaFunction
     public final Object time(IArguments args) throws LuaException {
         var value = args.get(0);
-        if (value instanceof Map) return LuaDateTime.fromTable((Map<?, ?>) value);
+        if (value instanceof Map<?, ?> map) return LuaDateTime.fromTable(map);
 
         var param = args.optString(0, "ingame");
         return switch (param.toLowerCase(Locale.ROOT)) {

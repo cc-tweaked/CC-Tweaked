@@ -100,9 +100,8 @@ public final class ClientNetworkContextImpl implements ClientNetworkContext {
     public void handleUploadResult(int containerId, UploadResult result, @Nullable Component errorMessage) {
         var minecraft = Minecraft.getInstance();
 
-        var screen = OptionScreen.unwrap(minecraft.screen);
-        if (screen instanceof AbstractComputerScreen<?> && ((AbstractComputerScreen<?>) screen).getMenu().containerId == containerId) {
-            ((AbstractComputerScreen<?>) screen).uploadResult(result, errorMessage);
+        if (OptionScreen.unwrap(minecraft.screen) instanceof AbstractComputerScreen<?> screen && screen.getMenu().containerId == containerId) {
+            screen.uploadResult(result, errorMessage);
         }
     }
 

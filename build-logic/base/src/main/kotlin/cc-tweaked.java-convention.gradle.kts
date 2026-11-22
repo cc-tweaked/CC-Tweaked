@@ -76,6 +76,7 @@ tasks.withType(JavaCompile::class.java).configureEach {
         check("AddNullMarkedToPackageInfo", CheckSeverity.ERROR)
         check("SystemOut", CheckSeverity.WARN)
         check("InvalidBlockTag", CheckSeverity.OFF) // Broken by @cc.xyz
+        check("InvalidSnippet", CheckSeverity.OFF) // Not present on Java 17. Can be removed on later versions.
         check("InlineMeSuggester", CheckSeverity.OFF) // Minecraft uses @Deprecated liberally
         // Too many false positives right now. Maybe we need an indirection for it later on.
         check("AssignmentExpression", CheckSeverity.OFF) // I'm a bad person.
