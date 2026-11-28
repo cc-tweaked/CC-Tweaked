@@ -51,7 +51,7 @@ public final class TurtlePlayer {
         if (!(access instanceof TurtleBrain brain)) throw new IllegalStateException("ITurtleAccess is not a brain");
 
         var player = brain.cachedPlayer;
-        if (player == null || player.player.getGameProfile() != getProfile(access.getOwningPlayer())
+        if (player == null || !player.player.getGameProfile().equals(getProfile(access.getOwningPlayer()))
             || player.player.level() != access.getLevel()) {
             player = brain.cachedPlayer = create(brain);
         } else {

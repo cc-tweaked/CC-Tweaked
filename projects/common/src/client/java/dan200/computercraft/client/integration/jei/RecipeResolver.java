@@ -39,7 +39,7 @@ class RecipeResolver implements IRecipeManagerPlugin {
 
     @Override
     public <T, V> List<T> getRecipes(IRecipeCategory<T> recipeCategory, IFocus<V> focus) {
-        if (!(focus.getTypedValue().getIngredient() instanceof ItemStack stack) || recipeCategory.getRecipeType() != RecipeTypes.CRAFTING) {
+        if (!(focus.getTypedValue().getIngredient() instanceof ItemStack stack) || !recipeCategory.getRecipeType().equals(RecipeTypes.CRAFTING)) {
             return List.of();
         }
 

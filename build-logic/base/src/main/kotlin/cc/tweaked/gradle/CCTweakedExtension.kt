@@ -73,6 +73,15 @@ abstract class CCTweakedExtension(private val project: Project) {
                 // If we have a custom loader, then we disable MissingOverride and enable the other two override checks.
                 check("LoaderOverride", CheckSeverity.OFF)
                 check("MissingLoaderOverride", CheckSeverity.OFF)
+
+                // Configure LessReferenceEquality to allow some additional types which override .equals() but in
+                // practice reference equality is fine.
+                val hasIdentity = listOf(
+                    "com.mojang.blaze3d.vertex.VertexFormat",
+                    "com.mojang.blaze3d.vertex.VertexFormatElement",
+                    "net.minecraft.world.entity.Entity",
+                )
+                option("HasIdentity", hasIdentity.joinToString(","))
             }
         }
     }

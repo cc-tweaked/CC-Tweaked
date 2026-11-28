@@ -41,6 +41,7 @@ import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLHandshakeException;
 import java.net.Inet6Address;
 import java.net.InetSocketAddress;
+import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -279,7 +280,7 @@ public final class NetworkUtils {
         } else if (cause instanceof SSLHandshakeException || (cause instanceof DecoderException && cause.getCause() instanceof SSLHandshakeException)) {
             return "Could not create a secure connection";
         } else if (cause instanceof CorruptedWebSocketFrameException e) {
-            return e.closeStatus() == WebSocketCloseStatus.MESSAGE_TOO_BIG
+            return Objects.equals(e.closeStatus(), WebSocketCloseStatus.MESSAGE_TOO_BIG)
                 ? "Received a too-large message"
                 : "Corrupted websocket message";
         } else {
