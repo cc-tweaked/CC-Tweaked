@@ -142,7 +142,6 @@ end
 -- Alias some keys for ease-of-use and backwards compatibility
 keys["return"] = keys.enter --- @local
 keys.scollLock = keys.scrollLock --- @local
-keys.cimcumflex = keys.circumflex --- @local
 
 --- Translates a numerical key code to a human-readable name. The human-readable
 -- name is one of the constants in the keys API.
