@@ -21,6 +21,9 @@ final class TurtleUpgradeModellers {
     private static final Transformation leftTransform = getMatrixFor(-0.4065f);
     private static final Transformation rightTransform = getMatrixFor(0.4065f);
 
+    private TurtleUpgradeModellers() {
+    }
+
     private static Transformation getMatrixFor(float offset) {
         var matrix = new Matrix4f();
         matrix.set(new float[]{

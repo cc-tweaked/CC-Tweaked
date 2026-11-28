@@ -17,10 +17,13 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-public class MoreRedIntegration {
+public final class MoreRedIntegration {
     public static final String MOD_ID = "morered";
 
     private static final ResourceLocation ID = new ResourceLocation(ComputerCraftAPI.MOD_ID, MOD_ID);
+
+    private MoreRedIntegration() {
+    }
 
     @SubscribeEvent
     public static void attachBlockCapabilities(AttachCapabilitiesEvent<BlockEntity> event) {

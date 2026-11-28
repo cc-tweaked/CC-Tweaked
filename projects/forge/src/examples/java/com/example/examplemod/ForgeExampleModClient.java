@@ -10,7 +10,10 @@ import net.minecraftforge.fml.common.Mod;
  * The client-side entry point for the Forge version of our example mod.
  */
 @Mod.EventBusSubscriber(modid = ExampleMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
-public class ForgeExampleModClient {
+public final class ForgeExampleModClient {
+    private ForgeExampleModClient() {
+    }
+
     // @start region=turtle_modellers
     @SubscribeEvent
     public static void onRegisterTurtleModellers(RegisterTurtleModellersEvent event) {

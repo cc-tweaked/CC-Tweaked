@@ -10,9 +10,12 @@ import net.minecraftforge.fluids.FluidStack;
 /**
  * {@link DetailRegistry}s for Forge-specific types.
  */
-public class ForgeDetailRegistries {
+public final class ForgeDetailRegistries {
     /**
      * Provides details for {@link FluidStack}.
      */
     public static final DetailRegistry<FluidStack> FLUID_STACK = ComputerCraftAPIForgeService.get().getFluidStackDetailRegistry();
+
+    private ForgeDetailRegistries() {
+    }
 }

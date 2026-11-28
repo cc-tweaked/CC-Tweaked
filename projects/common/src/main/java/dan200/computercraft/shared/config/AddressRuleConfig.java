@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 /**
  * Parses, checks and generates {@link Config}s for {@link AddressRule}.
  */
-class AddressRuleConfig {
+final class AddressRuleConfig {
     private static final Logger LOG = LoggerFactory.getLogger(AddressRuleConfig.class);
 
     private static final AddressRule REJECT_ALL = AddressRule.parse("*", OptionalInt.empty(), Action.DENY.toPartial());
@@ -29,6 +29,9 @@ class AddressRuleConfig {
     private static final Set<String> knownKeys = Set.of(
         "host", "action", "max_download", "max_upload", "max_websocket_message", "use_proxy"
     );
+
+    private AddressRuleConfig() {
+    }
 
     public static List<UnmodifiableConfig> defaultRules() {
         return List.of(

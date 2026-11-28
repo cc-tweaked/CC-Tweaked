@@ -17,7 +17,10 @@ import java.util.Map;
  *
  * @see FabricDetailRegistries#FLUID_VARIANT
  */
-public class FluidDetails {
+public final class FluidDetails {
+    private FluidDetails() {
+    }
+
     public static void fillBasic(Map<? super String, Object> data, StorageView<FluidVariant> fluid) {
         data.put("name", DetailHelpers.getId(RegistryWrappers.FLUIDS, fluid.getResource().getFluid()));
         data.put("amount", fluid.getAmount());

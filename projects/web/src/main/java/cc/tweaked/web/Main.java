@@ -19,10 +19,13 @@ import java.util.List;
 /**
  * The main entrypoint to the emulator.
  */
-public class Main {
+public final class Main {
     public static final String CORS_PROXY = "https://copy-cat-cors.vercel.app/?{}";
 
     private static long ticks;
+
+    private Main() {
+    }
 
     public static void main(String[] args) {
         @SuppressWarnings("deprecation") // Intentional.

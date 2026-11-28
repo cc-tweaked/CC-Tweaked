@@ -9,7 +9,10 @@ import net.minecraftforge.fluids.FluidStack;
 
 import java.util.Map;
 
-public class FluidData {
+public final class FluidData {
+    private FluidData() {
+    }
+
     public static void fillBasic(Map<? super String, Object> data, FluidStack stack) {
         data.put("name", DetailHelpers.getId(RegistryWrappers.FLUIDS, stack.getFluid()));
         data.put("amount", stack.getAmount());

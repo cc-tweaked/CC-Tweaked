@@ -89,6 +89,12 @@ tasks.withType(JavaCompile::class.java).configureEach {
         check("ThreadPriorityCheck", CheckSeverity.OFF)
         check("FutureReturnValueIgnored", CheckSeverity.OFF) // Too many false positives with Netty
         option("UnusedMethod:ExemptingMethodAnnotations", "dan200.computercraft.api.lua.LuaFunction")
+        check("ConstantField", CheckSeverity.WARN)
+        check("EqualsMissingNullable", CheckSeverity.WARN)
+        check("FieldCanBeFinal", CheckSeverity.WARN)
+        check("FieldCanBeLocal", CheckSeverity.WARN)
+        check("FieldCanBeStatic", CheckSeverity.WARN)
+        check("PrivateConstructorForUtilityClass", CheckSeverity.WARN)
 
         check("NullAway", CheckSeverity.ERROR)
         check("JSpecifyUnrecognizedAnnotationLocation", CheckSeverity.ERROR)

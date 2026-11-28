@@ -12,7 +12,10 @@ import org.hamcrest.Matchers;
 
 import java.util.Arrays;
 
-public class TerminalMatchers {
+public final class TerminalMatchers {
+    private TerminalMatchers() {
+    }
+
     public static Matcher<Terminal> textColourMatches(String[] x) {
         return linesMatch("text colour", Terminal::getTextColourLine, x);
     }

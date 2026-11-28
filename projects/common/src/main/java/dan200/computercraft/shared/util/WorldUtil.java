@@ -28,6 +28,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 public final class WorldUtil {
+    private WorldUtil() {
+    }
+
     @SuppressWarnings("deprecation")
     public static boolean isLiquidBlock(Level world, BlockPos pos) {
         return world.isInWorldBounds(pos) && world.getBlockState(pos).liquid();

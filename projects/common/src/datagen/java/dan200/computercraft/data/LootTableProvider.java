@@ -34,7 +34,10 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
-class LootTableProvider {
+final class LootTableProvider {
+    private LootTableProvider() {
+    }
+
     public static List<SubProviderEntry> getTables() {
         return List.of(
             new SubProviderEntry(() -> LootTableProvider::registerBlocks, LootContextParamSets.BLOCK),

@@ -35,8 +35,11 @@ import static net.minecraft.commands.Commands.literal;
 /**
  * Helper commands for importing/exporting the computer directory.
  */
-class CCTestCommand {
+final class CCTestCommand {
     public static final LevelResource LOCATION = new LevelResource(ComputerCraftAPI.MOD_ID);
+
+    private CCTestCommand() {
+    }
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(choice("cctest")

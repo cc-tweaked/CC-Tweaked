@@ -17,6 +17,9 @@ import net.minecraft.world.item.crafting.Ingredient;
  * {@link Arbitrary} implementations for recipes.
  */
 public final class RecipeArbitraries {
+    private RecipeArbitraries() {
+    }
+
     public static Arbitrary<RecipeProperties> recipeProperties() {
         return Combinators.combine(
             Arbitraries.strings().ofMinLength(1).withChars("abcdefghijklmnopqrstuvwxyz_"),

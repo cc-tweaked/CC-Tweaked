@@ -18,13 +18,16 @@ import java.nio.ByteBuffer;
  * Provides utilities to interact with OpenGL's buffer objects, either using direct state access or binding/unbinding
  * it.
  */
-public class DirectBuffers {
+public final class DirectBuffers {
     public static final boolean HAS_DSA;
     static final boolean ON_LINUX = Util.getPlatform() == Util.OS.LINUX;
 
     static {
         var capabilities = GL.getCapabilities();
         HAS_DSA = capabilities.OpenGL45 || capabilities.GL_ARB_direct_state_access;
+    }
+
+    private DirectBuffers() {
     }
 
     public static int createBuffer() {

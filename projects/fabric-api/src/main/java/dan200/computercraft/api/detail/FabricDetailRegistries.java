@@ -13,9 +13,12 @@ import net.fabricmc.fabric.api.transfer.v1.storage.StorageView;
  *
  * @see VanillaDetailRegistries Detail registries for vanilla types.
  */
-public class FabricDetailRegistries {
+public final class FabricDetailRegistries {
     /**
      * Detail provider for {@link FluidVariant}s.
      */
     public static final DetailRegistry<StorageView<FluidVariant>> FLUID_VARIANT = ComputerCraftAPIFabricService.get().getFluidDetailRegistry();
+
+    private FabricDetailRegistries() {
+    }
 }

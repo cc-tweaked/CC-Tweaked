@@ -19,6 +19,9 @@ import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 public final class CuriosIntegration {
     public static final String ID = CuriosApi.MODID;
 
+    private CuriosIntegration() {
+    }
+
     public static void setup() {
         CuriosApi.registerCurio(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get(), PocketComputerCurio.INSTANCE);
         CuriosApi.registerCurio(ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get(), PocketComputerCurio.INSTANCE);

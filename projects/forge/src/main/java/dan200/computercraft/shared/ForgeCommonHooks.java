@@ -51,7 +51,10 @@ import static net.minecraftforge.common.capabilities.ForgeCapabilities.ITEM_HAND
  * Forge-specific dispatch for {@link CommonHooks}.
  */
 @Mod.EventBusSubscriber(modid = ComputerCraftAPI.MOD_ID)
-public class ForgeCommonHooks {
+public final class ForgeCommonHooks {
+    private ForgeCommonHooks() {
+    }
+
     @SubscribeEvent
     public static void onServerTick(TickEvent.ServerTickEvent event) {
         switch (event.phase) {

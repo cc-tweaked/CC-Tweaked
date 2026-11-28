@@ -16,7 +16,7 @@ import com.sun.source.tree.*;
 /// Looks for patterns like `x.getItem() == item`, and recommends replacing with `x.is(item)`.
 @BugPattern(
     summary = "Comparison using reference equality",
-    severity = BugPattern.SeverityLevel.ERROR,
+    severity = BugPattern.SeverityLevel.WARNING,
     tags = BugPattern.StandardTags.FRAGILE_CODE,
     linkType = BugPattern.LinkType.NONE
 )

@@ -17,7 +17,10 @@ import org.teavm.jso.browser.TimerHandler;
  * This module is a bit of a hack - we should be able to do most of this with module imports/exports. However, handling
  * those within TeaVM is a bit awkward, so this ends up being much easier.
  */
-public class Callbacks {
+public final class Callbacks {
+    private Callbacks() {
+    }
+
     @JSFunctor
     @FunctionalInterface
     public interface AddComputer extends JSObject {

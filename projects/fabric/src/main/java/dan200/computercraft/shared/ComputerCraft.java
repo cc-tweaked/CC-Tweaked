@@ -54,8 +54,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.BiFunction;
 
-public class ComputerCraft {
+public final class ComputerCraft {
     private static final LevelResource SERVERCONFIG = new LevelResource("serverconfig");
+
+    private ComputerCraft() {
+    }
 
     public static void init() {
         for (var type : NetworkMessages.getServerbound()) {

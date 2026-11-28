@@ -30,6 +30,9 @@ public final class ExampleMod {
     );
     // @end region=turtle_upgrades
 
+    private ExampleMod() {
+    }
+
     public static void registerComputerCraft() {
         // @start region=generic_source
         ComputerCraftAPI.registerGenericSource(new FurnacePeripheral());

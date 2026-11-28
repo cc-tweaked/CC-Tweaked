@@ -11,6 +11,9 @@ import net.minecraft.data.DataProvider;
  * mod-loader), what's interesting is the contents of the {@link #run(DataGenerator.PackGenerator)} method!
  */
 public final class ExampleModDataGenerators {
+    private ExampleModDataGenerators() {
+    }
+
     public static void run(DataGenerator.PackGenerator pack) {
         pack.addProvider((DataProvider.Factory<?>) TurtleDataProvider::new);
     }

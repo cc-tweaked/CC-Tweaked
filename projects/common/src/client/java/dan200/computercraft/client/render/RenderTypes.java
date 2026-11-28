@@ -26,7 +26,7 @@ import java.util.function.Consumer;
 /**
  * Shared {@link RenderType}s used throughout the mod.
  */
-public class RenderTypes {
+public final class RenderTypes {
     public static final int FULL_BRIGHT_LIGHTMAP = (0xF << 4) | (0xF << 20);
 
     private static @Nullable MonitorTextureBufferShader monitorTboShader;
@@ -58,6 +58,9 @@ public class RenderTypes {
      * Render type for {@linkplain GuiSprites GUI sprites}.
      */
     public static final RenderType GUI_SPRITES = RenderType.text(GuiSprites.TEXTURE);
+
+    private RenderTypes() {
+    }
 
     public static MonitorTextureBufferShader getMonitorTextureBufferShader() {
         if (monitorTboShader == null) throw new NullPointerException("MonitorTboShader has not been registered");
