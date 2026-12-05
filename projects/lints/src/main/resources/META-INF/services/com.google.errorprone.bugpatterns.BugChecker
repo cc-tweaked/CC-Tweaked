@@ -4,6 +4,7 @@
 cc.tweaked.linter.ExtraMustCallSuper
 cc.tweaked.linter.ForbiddenAPI
 cc.tweaked.linter.ItemComparison
+cc.tweaked.linter.ItemInstanceOf
 cc.tweaked.linter.LessReferenceEquality
 cc.tweaked.linter.LoaderOverride
 cc.tweaked.linter.MissingLoaderOverride

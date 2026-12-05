@@ -5,6 +5,7 @@
 package dan200.computercraft.shared.lectern;
 
 import dan200.computercraft.annotations.ForgeOverride;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.shared.ModRegistry;
@@ -80,7 +81,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
     }
 
     int getRedstoneSignal() {
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             var progress = pageCount > 1 ? (float) page / (pageCount - 1) : 1F;
             return Mth.floor(progress * 14f) + 1;
         }
@@ -92,7 +93,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
      * Called after the item has changed. This sets up the state for the new item.
      */
     private void itemChanged() {
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             pageCount = PrintoutItem.getPageCount(item);
             page = Mth.clamp(page, 0, pageCount - 1);
         } else {
@@ -147,7 +148,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
 
         if (!item.isEmpty()) tag.put(NBT_ITEM, item.save(new CompoundTag()));
-        if (item.getItem() instanceof PrintoutItem) tag.putInt(NBT_PAGE, page);
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) tag.putInt(NBT_PAGE, page);
     }
 
     @Override
@@ -164,7 +165,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
 
     void openMenu(Player player) {
         var item = getItem();
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             player.openMenu(new SimpleMenuProvider((id, inventory, entity) -> new PrintoutMenu(
                 id, new LecternContainer(), 0,
                 p -> Container.stillValidBlockEntity(this, p, Container.DEFAULT_DISTANCE_LIMIT),

@@ -6,6 +6,7 @@ package dan200.computercraft.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.client.model.LecternPocketModel;
 import dan200.computercraft.client.model.LecternPrintoutModel;
 import dan200.computercraft.client.pocket.ClientPocketComputers;
@@ -70,7 +71,7 @@ public class CustomLecternRenderer implements BlockEntityRenderer<CustomLecternB
         applyLecternTransform(poseStack, lectern.getBlockState());
 
         var item = lectern.getItem();
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             var vertexConsumer = LecternPrintoutModel.MATERIAL.buffer(buffer, RenderType::entitySolid);
             if (item.is(ModRegistry.Items.PRINTED_BOOK.get())) {
                 printoutModel.renderBook(poseStack, vertexConsumer, packedLight, packedOverlay);

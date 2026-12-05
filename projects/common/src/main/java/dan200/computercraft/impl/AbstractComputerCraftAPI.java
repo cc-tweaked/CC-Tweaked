@@ -5,6 +5,7 @@
 package dan200.computercraft.impl;
 
 import dan200.computercraft.api.ComputerCraftAPI;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.api.detail.BlockReference;
 import dan200.computercraft.api.detail.DetailRegistry;
 import dan200.computercraft.api.filesystem.Mount;
@@ -147,7 +148,7 @@ public abstract class AbstractComputerCraftAPI implements ComputerCraftAPIServic
 
     @Override
     public @Nullable PrintoutContents getPrintoutContents(ItemStack stack) {
-        return stack.getItem() instanceof PrintoutItem ? new PrintoutContentsImpl(stack) : null;
+        return stack.is(ComputerCraftTags.Items.PRINTOUTS) ? new PrintoutContentsImpl(stack) : null;
     }
 
     @Override

@@ -241,7 +241,7 @@ public class CableBlock extends Block implements SimpleWaterloggedBlock, EntityB
         var state = defaultBlockState()
             .setValue(WATERLOGGED, getFluidStateForPlacement(context));
 
-        if (context.getItemInHand().getItem() instanceof CableBlockItem.Cable) {
+        if (context.getItemInHand().is(ModRegistry.Items.CABLE.get())) {
             var world = context.getLevel();
             var pos = context.getClickedPos();
             return correctConnections(world, pos, state.setValue(CABLE, true));

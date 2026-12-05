@@ -6,6 +6,7 @@ package dan200.computercraft.client;
 
 import com.mojang.blaze3d.audio.Channel;
 import com.mojang.blaze3d.vertex.PoseStack;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.api.turtle.TurtleSide;
 import dan200.computercraft.client.pocket.ClientPocketComputers;
 import dan200.computercraft.client.render.CableHighlightRenderer;
@@ -17,11 +18,9 @@ import dan200.computercraft.client.render.monitor.MonitorRenderState;
 import dan200.computercraft.client.sound.SpeakerManager;
 import dan200.computercraft.shared.CommonHooks;
 import dan200.computercraft.shared.ModRegistry;
-import dan200.computercraft.shared.media.items.PrintoutItem;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlock;
 import dan200.computercraft.shared.peripheral.modem.wired.CableModemVariant;
 import dan200.computercraft.shared.peripheral.monitor.MonitorBlockEntity;
-import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlockEntity;
 import dan200.computercraft.shared.util.PauseAwareTimer;
 import net.minecraft.client.Camera;
@@ -77,11 +76,11 @@ public final class ClientHooks {
         PoseStack transform, MultiBufferSource render, int lightTexture, InteractionHand hand,
         float pitch, float equipProgress, float swingProgress, ItemStack stack
     ) {
-        if (stack.getItem() instanceof PocketComputerItem) {
+        if (stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS)) {
             PocketItemRenderer.INSTANCE.renderItemFirstPerson(transform, render, lightTexture, hand, pitch, equipProgress, swingProgress, stack);
             return true;
         }
-        if (stack.getItem() instanceof PrintoutItem) {
+        if (stack.is(ComputerCraftTags.Items.PRINTOUTS)) {
             PrintoutItemRenderer.INSTANCE.renderItemFirstPerson(transform, render, lightTexture, hand, pitch, equipProgress, swingProgress, stack);
             return true;
         }
@@ -90,7 +89,7 @@ public final class ClientHooks {
     }
 
     public static boolean onRenderItemFrame(PoseStack transform, MultiBufferSource render, ItemFrame frame, ItemStack stack, int light) {
-        if (stack.getItem() instanceof PrintoutItem) {
+        if (stack.is(ComputerCraftTags.Items.PRINTOUTS)) {
             PrintoutItemRenderer.onRenderInFrame(transform, render, frame, stack, light);
             return true;
         }

@@ -56,6 +56,13 @@ public final class ComputerCraftTags {
         public static final TagKey<Item> DISKS = make("disks");
 
         /**
+         * Printouts. This includes the printed page (singular), pages, and books.
+         *
+         * @since 1.123.0
+         */
+        public static final TagKey<Item> PRINTOUTS = make("printouts");
+
+        /**
          * All pocket computers.
          *
          * @since 1.116.0

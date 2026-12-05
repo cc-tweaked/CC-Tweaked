@@ -4,6 +4,7 @@
 
 package dan200.computercraft.shared.media.recipes;
 
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.media.items.PrintoutItem;
 import dan200.computercraft.shared.platform.PlatformHelper;
@@ -91,7 +92,7 @@ public final class PrintoutRecipe extends CustomRecipe {
 
             for (var printout = 0; printout < numPrintouts; printout++) {
                 var stack = printouts[printout];
-                if (stack.getItem() instanceof PrintoutItem) {
+                if (stack.is(ComputerCraftTags.Items.PRINTOUTS)) {
                     // Add a printout
                     var pageText = PrintoutItem.getText(printouts[printout]);
                     var pageColours = PrintoutItem.getColours(printouts[printout]);
@@ -111,7 +112,7 @@ public final class PrintoutRecipe extends CustomRecipe {
             }
 
             String title = null;
-            if (printouts[0].getItem() instanceof PrintoutItem) {
+            if (printouts[0].is(ComputerCraftTags.Items.PRINTOUTS)) {
                 title = PrintoutItem.getTitle(printouts[0]);
             }
 
