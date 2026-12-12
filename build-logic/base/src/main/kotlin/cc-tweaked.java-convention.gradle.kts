@@ -52,6 +52,11 @@ dependencies {
 project.plugins.withType(KotlinBasePlugin::class.java) {
     val kotlin = project.extensions.getByType<KotlinJvmProjectExtension>()
     kotlin.compilerOptions.jvmTarget = CCTweakedJavaVersions.KOTLIN_TARGET
+
+    // Disable the Kotlin sources task. This overwrites the file that the main sourcesJar produces, but with the wrong
+    // contents.
+    // See https://youtrack.jetbrains.com/issue/KT-54207/Kotlin-has-two-sources-tasks-kotlinSourcesJar-and-sourcesJar-that-archives-sources-to-the-same-artifact
+    tasks.named("kotlinSourcesJar") { enabled = false }
 }
 
 // Configure JavaCompile tasks with our default settings.
