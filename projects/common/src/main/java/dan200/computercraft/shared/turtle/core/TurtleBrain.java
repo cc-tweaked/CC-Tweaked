@@ -476,6 +476,14 @@ public class TurtleBrain implements TurtleAccessInternal {
         var oldUpgrade = upgrades.get(side);
         if (Objects.equals(oldUpgrade == null ? null : oldUpgrade.getUpgradeData(), upgrade)) return false;
 
+        var onServerLevel = owner.getLevel() != null && !owner.getLevel().isClientSide;
+
+        var computer = onServerLevel ? owner.getServerComputer() : null;
+        var computerSide = toDirection(side);
+
+        // Detach old peripheral.
+        if (computer != null) computer.setPeripheral(computerSide, null);
+
         // Set new upgrade
         UpgradeHolder holder;
         if (upgrade != null) {
@@ -486,13 +494,12 @@ public class TurtleBrain implements TurtleAccessInternal {
         }
 
         // Create peripheral and update the computer.
-        if (owner.getLevel() != null && !owner.getLevel().isClientSide) {
+        if (onServerLevel) {
             // We *always* create a peripheral, even if the computer is not active, so that getPeripheral doesn't return
             // null.
             if (holder != null) holder.getOrCreatePeripheral();
 
-            var computer = owner.getServerComputer();
-            if (computer != null) applyUpgradePeripheral(computer, toDirection(side), holder);
+            if (computer != null) applyUpgradePeripheral(computer, computerSide, holder);
         }
 
         return true;
