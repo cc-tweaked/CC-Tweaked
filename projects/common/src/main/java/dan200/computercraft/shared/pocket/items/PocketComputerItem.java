@@ -22,7 +22,6 @@ import dan200.computercraft.shared.pocket.core.PocketHolder;
 import dan200.computercraft.shared.pocket.core.PocketServerComputer;
 import dan200.computercraft.shared.pocket.core.PocketSide;
 import dan200.computercraft.shared.util.*;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -150,13 +149,9 @@ public class PocketComputerItem extends Item {
         return UpgradeManager.getName(getDescriptionId(), getUpgrade(stack, PocketSide.BACK), getUpgrade(stack, PocketSide.TOP));
     }
 
-    private static String getCreatorModId(ItemStack stack) {
-        return PocketUpgrades.instance().getOwner(getUpgradeWithData(stack, PocketSide.BACK), getUpgradeWithData(stack, PocketSide.TOP));
-    }
-
     @ForgeOverride
-    public String getCreatorModId(HolderLookup.Provider registries, ItemStack stack) {
-        return getCreatorModId(stack);
+    public String getCreatorModId(ItemStack stack) {
+        return PocketUpgrades.instance().getOwner(getUpgradeWithData(stack, PocketSide.BACK), getUpgradeWithData(stack, PocketSide.TOP));
     }
 
     @FabricOverride

@@ -14,6 +14,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.codec.RegistryFixedCodec;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -47,7 +48,7 @@ public final class UpgradeManager<T extends UpgradeBase> {
     ) {
         this.registry = registry;
 
-        upgradeCodec = SafeDispatchCodec.ofRegistry(typeRegistry, getType, UpgradeType::codec);
+        upgradeCodec = SafeDispatchCodec.ofRegistry(BuiltInRegistries.REGISTRY, typeRegistry, getType, UpgradeType::codec);
 
         var holderCodec = RegistryFixedCodec.create(registry).xmap(x -> (Holder.Reference<T>) x, x -> x);
         Codec<UpgradeData<T>> fullCodec = RecordCodecBuilder.create(i -> i.group(

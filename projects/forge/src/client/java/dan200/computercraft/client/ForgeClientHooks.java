@@ -50,8 +50,8 @@ public final class ForgeClientHooks {
         var renderer = ClientHooks.drawHighlight(event.getCamera(), event.getHitResult());
         if (renderer == null) return;
 
-        event.addCustomRenderer((state, buffers, transform, renderState) -> {
-            BlockOutlineRenderer.render(transform, buffers, renderer, event.getCamera(), event.getHitResult());
+        event.addCustomRenderer((state, buffers, transform, levelState) -> {
+            BlockOutlineRenderer.render(transform, buffers, levelState, state, renderer);
             return true;
         });
     }

@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 
@@ -16,7 +17,7 @@ import java.util.Set;
 /**
  * A loot condition which checks if the entity is in creative mode.
  */
-public final class PlayerCreativeLootCondition implements LootItemCondition {
+public final class PlayerCreativeLootCondition implements LootItemCondition.ContextUser {
     public static final PlayerCreativeLootCondition INSTANCE = new PlayerCreativeLootCondition();
     public static final Builder BUILDER = () -> INSTANCE;
     public static final MapCodec<PlayerCreativeLootCondition> CODEC = MapCodec.unit(INSTANCE);
@@ -31,8 +32,12 @@ public final class PlayerCreativeLootCondition implements LootItemCondition {
     }
 
     @Override
-    public Set<ContextKey<?>> getReferencedContextParams() {
+    public Set<ContextKey<?>> requiredContextParams() {
         return Set.of(LootContextParams.THIS_ENTITY);
+    }
+
+    @Override
+    public void validate(ValidationContext context) {
     }
 
     @Override

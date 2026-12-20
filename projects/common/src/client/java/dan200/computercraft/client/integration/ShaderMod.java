@@ -4,7 +4,7 @@
 
 package dan200.computercraft.client.integration;
 
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dan200.computercraft.client.render.text.DirectFixedWidthFontRenderer;
 
 import java.nio.ByteBuffer;

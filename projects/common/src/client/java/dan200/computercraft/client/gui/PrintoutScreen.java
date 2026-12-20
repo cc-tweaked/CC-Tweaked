@@ -121,8 +121,8 @@ public final class PrintoutScreen extends AbstractContainerScreen<PrintoutMenu> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTicks);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         // Push the printout slightly forward, to avoid clipping into the background.
         graphics.guiRenderState.addPicturesInPictureState(new PrintoutRenderState(
             leftPos - COVER_SIZE - 32, leftPos + X_SIZE + COVER_SIZE + 32,
@@ -132,7 +132,7 @@ public final class PrintoutScreen extends AbstractContainerScreen<PrintoutMenu> 
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         // Skip rendering labels.
     }
 

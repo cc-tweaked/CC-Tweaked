@@ -26,8 +26,11 @@ public abstract class CableBlockItem extends BlockItem {
         if (!state.canSurvive(world, pos)) return false;
 
         world.setBlockAndUpdate(pos, state);
-        var soundType = state.getSoundType();
-        world.playSound(null, pos, soundType.getPlaceSound(), SoundSource.BLOCKS, (soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+        var sounds = state.getSounds(world);
+        var placeSound = getPlaceSound(sounds);
+        if (placeSound != null) {
+            world.playSound(null, pos, placeSound, SoundSource.BLOCKS, (sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F);
+        }
 
         var tile = world.getBlockEntity(pos);
         if (tile instanceof CableBlockEntity cable) cable.connectionsChanged();

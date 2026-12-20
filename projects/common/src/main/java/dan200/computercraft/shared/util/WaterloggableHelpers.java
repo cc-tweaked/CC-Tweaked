@@ -32,7 +32,7 @@ public final class WaterloggableHelpers {
      * @return This waterlogged block's current fluid
      */
     public static FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : Fluids.EMPTY.defaultFluidState();
     }
 
     /**

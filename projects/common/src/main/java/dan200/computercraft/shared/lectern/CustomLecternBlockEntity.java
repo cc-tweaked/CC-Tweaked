@@ -21,7 +21,7 @@ import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import dan200.computercraft.shared.util.BlockEntityHelpers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -172,7 +172,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         try (var problems = new ProblemReporter.ScopedCollector(this.problemPath(), LOG)) {
             var output = TagValueOutput.createWithContext(problems, registries);
             if (!item.isEmpty()) output.store(NBT_ITEM, ItemStack.CODEC, item);

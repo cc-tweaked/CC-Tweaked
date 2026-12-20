@@ -28,9 +28,10 @@ abstract class GameTestServerMixin extends MinecraftServer {
     GameTestServerMixin(
         Thread serverThread, LevelStorageSource.LevelStorageAccess storageSource, PackRepository packRepository,
         WorldStem worldStem, Optional<GameRules> gameRules, Proxy proxy, DataFixer fixerUpper, Services services,
-        LevelLoadListener progressListenerFactory, boolean propagatesCrashes, NotificationManager notificationManager
+        LevelLoadListener progressListenerFactory, boolean propagatesCrashes, NotificationManager notificationManager,
+        long minRekeyTimeMs
     ) {
-        super(serverThread, storageSource, packRepository, worldStem, gameRules, proxy, fixerUpper, services, progressListenerFactory, propagatesCrashes, notificationManager);
+        super(serverThread, storageSource, packRepository, worldStem, gameRules, proxy, fixerUpper, services, progressListenerFactory, propagatesCrashes, notificationManager, minRekeyTimeMs);
     }
 
     /**

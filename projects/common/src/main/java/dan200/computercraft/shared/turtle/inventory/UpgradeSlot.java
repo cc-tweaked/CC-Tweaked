@@ -27,7 +27,7 @@ public class UpgradeSlot extends Slot {
     private final TurtleSide side;
 
     public UpgradeSlot(Container container, HolderLookup.Provider registries, TurtleSide side, int slot, int xPos, int yPos) {
-        super(container, slot, xPos, yPos);
+        super(container, slot, xPos, yPos, Section.CONTAINER);
         this.registries = registries;
         this.side = side;
     }

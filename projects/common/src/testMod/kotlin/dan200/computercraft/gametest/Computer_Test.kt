@@ -156,8 +156,8 @@ class Computer_Test {
         // Press a key on the client
         thenOnClient {
             val screen = minecraft.gui.screen() as AbstractComputerScreen<*>
-            screen.keyPressed(KeyEvent(InputConstants.KEYCODE_A, 0, 0))
-            screen.keyReleased(KeyEvent(InputConstants.KEYCODE_A, 0, 0))
+            screen.keyPressed(KeyEvent(InputConstants.KEYCODE_A, 0, 0, false))
+            screen.keyReleased(KeyEvent(InputConstants.KEYCODE_A, 0, 0, false))
         }
         // And assert it is handled and sent back to the client
         thenIdle(2)

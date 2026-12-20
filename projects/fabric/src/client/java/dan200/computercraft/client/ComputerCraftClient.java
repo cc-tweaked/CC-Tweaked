@@ -9,7 +9,6 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dan200.computercraft.api.ComputerCraftAPI;
-import dan200.computercraft.api.client.FabricComputerCraftAPIClient;
 import dan200.computercraft.client.platform.ClientNetworkContextImpl;
 import dan200.computercraft.client.platform.FabricModelKey;
 import dan200.computercraft.client.platform.ModelKey;
@@ -19,6 +18,7 @@ import dan200.computercraft.shared.ComputerCraft;
 import dan200.computercraft.shared.config.ConfigSpec;
 import dan200.computercraft.shared.network.NetworkMessages;
 import dan200.computercraft.shared.platform.FabricConfigFile;
+import dan200.computercraft.shared.util.RegistryHelper;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -32,16 +32,14 @@ import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.color.item.ItemTintSources;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.item.ItemModels;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperties;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperties;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.phys.BlockHitResult;
 
 import java.nio.file.Files;
@@ -61,13 +59,12 @@ public class ComputerCraftClient {
             );
         }
 
-        ClientRegistry.register();
-        ClientRegistry.registerTurtleModels(FabricComputerCraftAPIClient::registerTurtleUpgradeModeller);
-        ClientRegistry.registerMenuScreens(MenuScreens::register);
-        ClientRegistry.registerItemModels(ItemModels.ID_MAPPER::put);
-        ClientRegistry.registerItemColours(ItemTintSources.ID_MAPPER::put);
-        ClientRegistry.registerSelectItemProperties(SelectItemModelProperties.ID_MAPPER::put);
-        ClientRegistry.registerConditionalItemProperties(ConditionalItemModelProperties.ID_MAPPER::put);
+        ClientRegistry.register(new ClientRegistry.RegistryWriter() {
+            @Override
+            public <T> void register(ResourceKey<Registry<T>> registry, Identifier key, T factory) {
+                Registry.register(RegistryHelper.getRegistry(BuiltInClientRegistries.REGISTRY, registry), key, factory);
+            }
+        });
         ClientRegistry.registerLayerDefinitions((id, factory) -> ModelLayerRegistry.registerModelLayer(id, factory::get));
 
         PreparableModelLoadingPlugin.register(
@@ -91,8 +88,11 @@ public class ComputerCraftClient {
 
         ClientTickEvents.START_CLIENT_TICK.register(client -> ClientHooks.onTick());
         // This isn't 100% consistent with Forge, but not worth a mixin.
-        LevelRenderEvents.START_MAIN.register(context -> ClientHooks.onRenderTick());
+        LevelRenderEvents.START_MAIN.register(_ -> ClientHooks.onRenderTick());
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hitResult) -> {
+            var blockState = context.levelState().blockOutlineRenderState;
+            if (blockState == null) return true;
+
             var hit = Minecraft.getInstance().hitResult;
             if (!(hit instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(hitResult.pos())) {
                 return true;
@@ -102,11 +102,9 @@ public class ComputerCraftClient {
             var renderer = ClientHooks.drawHighlight(camera, blockHit);
             if (renderer == null) return true;
 
-            BlockOutlineRenderer.render(context.poseStack(), context.submitNodeCollector(), renderer, camera, blockHit);
+            BlockOutlineRenderer.render(context.poseStack(), context.submitNodeCollector(), context.levelState(), blockState, renderer);
             return false;
         });
-
-        ClientRegistry.registerDebugScreenEntries(DebugScreenEntries::register);
 
         // Register our open folder command
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->

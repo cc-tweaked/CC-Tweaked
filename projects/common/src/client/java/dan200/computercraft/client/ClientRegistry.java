@@ -4,9 +4,11 @@
 
 package dan200.computercraft.client;
 
-import com.mojang.serialization.MapCodec;
 import dan200.computercraft.api.client.StandaloneModel;
-import dan200.computercraft.api.client.turtle.*;
+import dan200.computercraft.api.client.turtle.BasicUpgradeModel;
+import dan200.computercraft.api.client.turtle.ItemUpgradeModel;
+import dan200.computercraft.api.client.turtle.SelectUpgradeModel;
+import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.client.gui.*;
 import dan200.computercraft.client.item.colour.PocketComputerLight;
 import dan200.computercraft.client.item.model.TurtleOverlayModel;
@@ -25,9 +27,9 @@ import dan200.computercraft.client.turtle.TurtleOverlayManager;
 import dan200.computercraft.client.turtle.TurtleShulkerModel;
 import dan200.computercraft.client.turtle.TurtleUpgradeModelManager;
 import dan200.computercraft.shared.ModRegistry;
-import dan200.computercraft.shared.computer.inventory.AbstractComputerMenu;
-import net.minecraft.client.color.item.ItemTintSource;
-import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+import dan200.computercraft.shared.computer.inventory.ComputerMenuWithoutInventory;
+import dan200.computercraft.shared.platform.RegistryEntry;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,22 +37,23 @@ import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderer;
 import net.minecraft.client.renderer.feature.FeatureRendererType;
 import net.minecraft.client.renderer.feature.submit.SubmitNode;
-import net.minecraft.client.renderer.item.ItemModel;
-import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
-import net.minecraft.client.renderer.item.properties.select.SelectItemModelProperty;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.cuboid.MissingCuboidModel;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.Map;
 import java.util.Objects;
@@ -86,37 +89,65 @@ public final class ClientRegistry {
         return Objects.requireNonNull(getModel(MissingCuboidModel.LOCATION).get(manager));
     }
 
+    public interface RegistryWriter {
+        <T> void register(ResourceKey<Registry<T>> registry, Identifier key, T factory);
+
+        default <T extends BlockEntity, S extends BlockEntityRenderState> void register(
+            RegistryEntry<BlockEntityType<T>> blockEntity, BlockEntityRendererProvider<T, S> factory
+        ) {
+            register(ClientRegistries.BLOCK_ENTITY_RENDERER, blockEntity.id(), factory);
+        }
+
+        default <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(
+            RegistryEntry<MenuType<M>> blockEntity, MenuScreens.ScreenConstructor<M, U> factory
+        ) {
+            register(ClientRegistries.MENU_SCREEN, blockEntity.id(), factory);
+        }
+    }
+
     /**
      * Register any client-side objects which don't have to be done on the main thread.
+     *
+     * @param registries The registries to write to.
      */
-    public static void register() {
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.MONITOR_NORMAL.get(), MonitorBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.MONITOR_ADVANCED.get(), MonitorBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.TURTLE_NORMAL.get(), TurtleBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.TURTLE_ADVANCED.get(), TurtleBlockEntityRenderer::new);
-        BlockEntityRenderers.register(ModRegistry.BlockEntities.LECTERN.get(), CustomLecternRenderer::new);
-    }
+    public static void register(RegistryWriter registries) {
+        // Block Entity Renderers
+        registries.register(ModRegistry.BlockEntities.MONITOR_NORMAL, MonitorBlockEntityRenderer::new);
+        registries.register(ModRegistry.BlockEntities.MONITOR_ADVANCED, MonitorBlockEntityRenderer::new);
+        registries.register(ModRegistry.BlockEntities.TURTLE_NORMAL, TurtleBlockEntityRenderer::new);
+        registries.register(ModRegistry.BlockEntities.TURTLE_ADVANCED, TurtleBlockEntityRenderer::new);
+        registries.register(ModRegistry.BlockEntities.LECTERN, CustomLecternRenderer::new);
 
-    public static void registerMenuScreens(RegisterMenuScreen register) {
-        register.<AbstractComputerMenu, ComputerScreen<AbstractComputerMenu>>register(ModRegistry.Menus.COMPUTER.get(), ComputerScreen::new);
-        register.<AbstractComputerMenu, NoTermComputerScreen<AbstractComputerMenu>>register(ModRegistry.Menus.POCKET_COMPUTER_NO_TERM.get(), NoTermComputerScreen::new);
-        register.register(ModRegistry.Menus.POCKET_COMPUTER_LECTERN.get(), PocketComputerLecternScreen::new);
-        register.register(ModRegistry.Menus.TURTLE.get(), TurtleScreen::new);
+        // Menu Screens
+        registries.<ComputerMenuWithoutInventory, ComputerScreen<ComputerMenuWithoutInventory>>register(ModRegistry.Menus.COMPUTER, ComputerScreen::new);
+        registries.<ComputerMenuWithoutInventory, NoTermComputerScreen<ComputerMenuWithoutInventory>>register(ModRegistry.Menus.POCKET_COMPUTER_NO_TERM, NoTermComputerScreen::new);
+        registries.register(ModRegistry.Menus.POCKET_COMPUTER_LECTERN, PocketComputerLecternScreen::new);
+        registries.register(ModRegistry.Menus.TURTLE, TurtleScreen::new);
+        registries.register(ModRegistry.Menus.PRINTER, PrinterScreen::new);
+        registries.register(ModRegistry.Menus.DISK_DRIVE, DiskDriveScreen::new);
+        registries.register(ModRegistry.Menus.PRINTOUT, PrintoutScreen::new);
 
-        register.register(ModRegistry.Menus.PRINTER.get(), PrinterScreen::new);
-        register.register(ModRegistry.Menus.DISK_DRIVE.get(), DiskDriveScreen::new);
-        register.register(ModRegistry.Menus.PRINTOUT.get(), PrintoutScreen::new);
-    }
+        // Debug Screen Entries
+        registries.register(ClientRegistries.DEBUG_SCREEN_ENTRY, LookingAtBlockEntityDebugEntry.ID, LookingAtBlockEntityDebugEntry.create());
 
-    public interface RegisterMenuScreen {
-        <M extends AbstractContainerMenu, U extends Screen & MenuAccess<M>> void register(MenuType<? extends M> type, MenuScreens.ScreenConstructor<M, U> factory);
-    }
+        // Item Models
+        registries.register(ClientRegistries.ITEM_MODEL_TYPE, TurtleOverlayModel.ID, TurtleOverlayModel.CODEC);
+        registries.register(ClientRegistries.ITEM_MODEL_TYPE, dan200.computercraft.client.item.model.TurtleUpgradeModel.ID, dan200.computercraft.client.item.model.TurtleUpgradeModel.CODEC);
 
-    public static void registerTurtleModels(RegisterTurtleUpgradeModel register) {
-        register.register(BasicUpgradeModel.ID, BasicUpgradeModel.CODEC);
-        register.register(ItemUpgradeModel.ID, ItemUpgradeModel.CODEC);
-        register.register(SelectUpgradeModel.ID, SelectUpgradeModel.CODEC);
-        register.register(TurtleShulkerModel.ID, TurtleShulkerModel.CODEC);
+        // Item model types
+        registries.register(ClientRegistries.SELECT_ITEM_MODEL_PROPERTY_TYPE, PocketComputerStateProperty.ID, PocketComputerStateProperty.TYPE);
+
+        // Item model conditions
+        registries.register(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, TurtleShowElfOverlay.ID, TurtleShowElfOverlay.CODEC);
+
+        // Item tints
+        registries.register(ClientRegistries.ITEM_TINT_SOURCE_TYPE, PocketComputerLight.ID, PocketComputerLight.CODEC);
+
+        // Turtle upgrade models.
+        registries.register(TurtleUpgradeModel.typeRegistry(), BasicUpgradeModel.ID, BasicUpgradeModel.CODEC);
+        registries.register(TurtleUpgradeModel.typeRegistry(), ItemUpgradeModel.ID, ItemUpgradeModel.CODEC);
+        registries.register(TurtleUpgradeModel.typeRegistry(), SelectUpgradeModel.ID, SelectUpgradeModel.CODEC);
+        registries.register(TurtleUpgradeModel.typeRegistry(), TurtleShulkerModel.ID, TurtleShulkerModel.CODEC);
     }
 
     private static final Identifier[] EXTRA_MODELS = {
@@ -187,23 +218,6 @@ public final class ClientRegistry {
         TurtleUpgradeModelManager.loader().register(register, models.turtleUpgrades());
     }
 
-    public static void registerItemModels(BiConsumer<Identifier, MapCodec<? extends ItemModel.Unbaked>> register) {
-        register.accept(TurtleOverlayModel.ID, TurtleOverlayModel.CODEC);
-        register.accept(dan200.computercraft.client.item.model.TurtleUpgradeModel.ID, dan200.computercraft.client.item.model.TurtleUpgradeModel.CODEC);
-    }
-
-    public static void registerItemColours(BiConsumer<Identifier, MapCodec<? extends ItemTintSource>> register) {
-        register.accept(PocketComputerLight.ID, PocketComputerLight.CODEC);
-    }
-
-    public static void registerSelectItemProperties(BiConsumer<Identifier, SelectItemModelProperty.Type<?, ?>> register) {
-        register.accept(PocketComputerStateProperty.ID, PocketComputerStateProperty.TYPE);
-    }
-
-    public static void registerConditionalItemProperties(BiConsumer<Identifier, MapCodec<? extends ConditionalItemModelProperty>> register) {
-        register.accept(TurtleShowElfOverlay.ID, TurtleShowElfOverlay.CODEC);
-    }
-
     public static void registerLayerDefinitions(BiConsumer<ModelLayerLocation, Supplier<LayerDefinition>> register) {
         register.accept(LecternBookModel.LAYER, LecternBookModel::createLayer);
         register.accept(LecternPrintoutModel.LAYER, LecternPrintoutModel::createLayer);
@@ -216,10 +230,6 @@ public final class ClientRegistry {
 
     public static void registerPictureInPictureRenderers(RegisterPictureInPictureRenderer register) {
         register.register(PrintoutScreen.PrintoutRenderState.class, PrintoutScreen.PrintoutPictureRenderer::new);
-    }
-
-    public static void registerDebugScreenEntries(BiConsumer<Identifier, DebugScreenEntry> register) {
-        register.accept(LookingAtBlockEntityDebugEntry.ID, LookingAtBlockEntityDebugEntry.create());
     }
 
     public interface RegisterFeatureRenderer {

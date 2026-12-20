@@ -6,18 +6,26 @@ package dan200.computercraft.shared.command.arguments;
 
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.arguments.StringRepresentableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
-public abstract class ChoiceArgumentType<T> implements ArgumentType<T> {
+/**
+ * A {@link SerializableArgument} that provides a fixes set of values. This is similar to vanilla's
+ * {@link StringRepresentableArgument}, but also supports a tooltip.
+ *
+ * @param <T> The type of value this argument returns.
+ */
+public abstract class ChoiceArgumentType<T> implements SerializableArgument.ContextFree<T> {
     private final Iterable<T> choices;
     private final Function<T, String> name;
     private final Function<T, Message> tooltip;
@@ -45,7 +53,7 @@ public abstract class ChoiceArgumentType<T> implements ArgumentType<T> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
         var remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
         for (var choice : choices) {
             var name = this.name.apply(choice);

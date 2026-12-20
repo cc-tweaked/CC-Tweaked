@@ -5,7 +5,6 @@
 package dan200.computercraft.shared.platform;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.ArgumentType;
 import dan200.computercraft.api.media.IMedia;
 import dan200.computercraft.api.network.wired.WiredElement;
 import dan200.computercraft.api.peripheral.IPeripheral;
@@ -13,7 +12,6 @@ import dan200.computercraft.impl.Services;
 import dan200.computercraft.shared.config.ConfigFile;
 import dan200.computercraft.shared.network.container.ContainerData;
 import dan200.computercraft.shared.util.InventoryUtil;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -95,18 +93,6 @@ public interface PlatformHelper {
      * @return The newly created permission registry.
      */
     PermissionRegistry createPermissionRegistry();
-
-    /**
-     * Register a new argument type.
-     *
-     * @param klass The argument type we're registering.
-     * @param info  The argument type info.
-     * @param <A>   The argument type.
-     * @param <T>   The argument type template.
-     * @param <I>   Argument type info
-     * @return The registered argument type.
-     */
-    <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>> I registerArgumentTypeInfo(Class<A> klass, I info);
 
     /**
      * Create a menu type which sends additional data when opened.

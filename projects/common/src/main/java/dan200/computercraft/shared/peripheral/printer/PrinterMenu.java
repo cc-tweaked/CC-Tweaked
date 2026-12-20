@@ -29,26 +29,28 @@ public class PrinterMenu extends AbstractContainerMenu {
         addDataSlots(properties);
 
         // Ink slot
-        addSlot(new ValidatingSlot(inventory, 0, 13, 35, PrinterBlockEntity::isInk));
+        addSlot(new ValidatingSlot(inventory, 0, 13, 35, Slot.Section.FUEL, PrinterBlockEntity::isInk));
 
         // In-tray
         for (var x = 0; x < 6; x++) {
-            addSlot(new ValidatingSlot(inventory, x + 1, 61 + x * 18, 22, PrinterBlockEntity::isPaper));
+            addSlot(new ValidatingSlot(inventory, x + 1, 61 + x * 18, 22, Slot.Section.INPUT, PrinterBlockEntity::isPaper));
         }
 
         // Out-tray
-        for (var x = 0; x < 6; x++) addSlot(new ValidatingSlot(inventory, x + 7, 61 + x * 18, 49, o -> false));
+        for (var x = 0; x < 6; x++) {
+            addSlot(new ValidatingSlot(inventory, x + 7, 61 + x * 18, 49, Slot.Section.RESULT, o -> false));
+        }
 
         // Player inv
         for (var y = 0; y < 3; y++) {
             for (var x = 0; x < 9; x++) {
-                addSlot(new Slot(player, x + y * 9 + 9, 8 + x * 18, 84 + y * 18));
+                addSlot(new Slot(player, x + y * 9 + 9, 8 + x * 18, 84 + y * 18, Slot.Section.INVENTORY));
             }
         }
 
         // Player hotbar
         for (var x = 0; x < 9; x++) {
-            addSlot(new Slot(player, x, 8 + x * 18, 142));
+            addSlot(new Slot(player, x, 8 + x * 18, 142, Slot.Section.HOTBAR));
         }
     }
 

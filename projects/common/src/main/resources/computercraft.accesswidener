@@ -16,8 +16,8 @@ accessible field net/minecraft/client/gui/Gui screen Lnet/minecraft/client/gui/s
 
 # ItemPocketRenderer/ItemPrintoutRenderer
 accessible method net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer calculateMapTilt (F)F
-accessible method net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer renderMapHand (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V
-accessible method net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer renderPlayerArm (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IFFLnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V
+accessible method net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer submitMapHand (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V
+accessible method net/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer submitPlayerArm (Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;IFFLnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/HumanoidArm;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;)V
 
 # SpeakerInstance/SpeakerManager
 accessible method com/mojang/blaze3d/audio/Channel pumpBuffers (I)V
@@ -33,3 +33,6 @@ accessible field net/minecraft/client/gui/GuiGraphicsExtractor minecraft Lnet/mi
 
 # Fog
 accessible field net/minecraft/client/renderer/GameRenderer fogRenderer Lnet/minecraft/client/renderer/fog/FogRenderer;
+
+# CommandAPI
+accessible field net/minecraft/commands/CommandBox dispatcher Lcom/mojang/brigadier/CommandDispatcher;

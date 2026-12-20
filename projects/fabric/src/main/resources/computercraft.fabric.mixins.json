@@ -7,7 +7,6 @@
         "defaultRequire": 1
     },
     "mixins": [
-        "ArgumentTypeInfosAccessor",
         "EntityMixin",
         "ExplosionDamageCalculatorMixin",
         "ItemEntityMixin",

@@ -8,7 +8,7 @@ import dan200.computercraft.core.util.Nullability;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.core.dispenser.DropItemDispenseBehavior;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -126,7 +126,7 @@ public final class WorldUtil {
     /**
      * Drop an item stack into the world from a block.
      * <p>
-     * This behaves similarly to {@link DefaultDispenseItemBehavior#spawnItem(Level, ItemStack, int, Direction, Position)},
+     * This behaves similarly to {@link DropItemDispenseBehavior#spawnItem(Level, ItemStack, int, Direction, Position)},
      * though supports a {@code null} direction (in which case the item will have no velocity) and produces a slightly
      * different arc.
      *

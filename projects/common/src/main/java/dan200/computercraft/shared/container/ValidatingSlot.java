@@ -16,8 +16,8 @@ import java.util.function.Predicate;
 public class ValidatingSlot extends Slot {
     private final Predicate<ItemStack> predicate;
 
-    public ValidatingSlot(Container inventoryIn, int index, int xPosition, int yPosition, Predicate<ItemStack> predicate) {
-        super(inventoryIn, index, xPosition, yPosition);
+    public ValidatingSlot(Container inventoryIn, int index, int xPosition, int yPosition, Section section, Predicate<ItemStack> predicate) {
+        super(inventoryIn, index, xPosition, yPosition, section);
         this.predicate = predicate;
     }
 

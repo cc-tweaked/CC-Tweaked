@@ -5,8 +5,8 @@
 package dan200.computercraft.client.render.monitor;
 
 import com.google.errorprone.annotations.concurrent.GuardedBy;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
 import dan200.computercraft.shared.peripheral.monitor.ClientMonitor;
 import org.jspecify.annotations.Nullable;
 

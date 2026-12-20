@@ -47,7 +47,7 @@ public class PrintoutMenu extends AbstractContainerMenu {
         this.valid = valid;
         this.currentPage = currentPage;
 
-        addSlot(new InvisibleSlot(container, slotIdx) {
+        addSlot(new InvisibleSlot(container, slotIdx, Slot.Section.RESULT) {
             @Override
             public void setChanged() {
                 super.setChanged();

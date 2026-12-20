@@ -6,8 +6,6 @@ package dan200.computercraft.shared.turtle.core;
 
 import dan200.computercraft.api.turtle.*;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Locale;
 
@@ -21,8 +19,6 @@ public class TurtleToolCommand implements TurtleCommand {
         this.direction = direction;
         this.side = side;
     }
-
-    private static final Logger LOG = LoggerFactory.getLogger(TurtleToolCommand.class);
 
     @Override
     public TurtleCommandResult execute(ITurtleAccess turtle) {

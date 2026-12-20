@@ -5,7 +5,7 @@
 package dan200.computercraft.data;
 
 import com.mojang.serialization.Codec;
-import dan200.computercraft.api.ComputerCraftAPI;
+import dan200.computercraft.core.util.Nullability;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.ModelProvider;
@@ -25,6 +25,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ItemTagsProvider;
 import net.neoforged.neoforge.common.data.JsonCodecProvider;
+import net.neoforged.neoforge.data.event.DatapackRegistrySets;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
 import java.util.concurrent.CompletableFuture;
@@ -37,7 +38,21 @@ public class ForgeDataProviders {
     public static void gather(GatherDataEvent.Client event) {
         var generator = event.getGenerator();
         var pack = generator.getVanillaPack(true);
-        DataProviders.add(new GeneratorSinkImpl(generator, pack, event.getWorldLookupProvider(), event.getReloadableLookupProvider()));
+        var registries = getRegistries(event);
+        DataProviders.add(new GeneratorSinkImpl(generator, pack, registries.worldAndDimension(), registries.reloadable()));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static DatapackRegistrySets<CompletableFuture<HolderLookup.Provider>> getRegistries(GatherDataEvent event) {
+        // FIXME(26.4): Evil, but I don't want to commit to NF's new datagen implementation.
+        //  See https://github.com/neoforged/NeoForge/issues/3862
+        try {
+            var field = GatherDataEvent.class.getDeclaredField("registries");
+            field.setAccessible(true);
+            return Nullability.assertNonNull((DatapackRegistrySets<CompletableFuture<HolderLookup.Provider>>) field.get(event));
+        } catch (ReflectiveOperationException e) {
+            throw new RuntimeException("Failed to read registries", e);
+        }
     }
 
     private record GeneratorSinkImpl(
@@ -53,7 +68,7 @@ public class ForgeDataProviders {
 
         @Override
         public <T> void addFromCodec(String name, PackOutput.Target target, String directory, Codec<T> codec, Consumer<BiConsumer<Identifier, T>> output) {
-            add(out -> new JsonCodecProvider<T>(out, target, directory, codec, worldRegistries(), ComputerCraftAPI.MOD_ID) {
+            add(out -> new JsonCodecProvider<T>(out, target, directory, codec, worldRegistries()) {
                 @Override
                 protected void gather() {
                     output.accept(this::unconditional);
@@ -63,7 +78,7 @@ public class ForgeDataProviders {
 
         @Override
         public TagsProvider<Block> blockTags(Consumer<TagProvider.TagConsumer<Block>> tags) {
-            return add(out -> new BlockTagsProvider(out, worldRegistries(), ComputerCraftAPI.MOD_ID) {
+            return add(out -> new BlockTagsProvider(out, worldRegistries()) {
                 @Override
                 protected void addTags(HolderLookup.Provider registries) {
                     tags.accept(tag -> new BlockItemTagAppender<>(tag(tag)) {
@@ -78,7 +93,7 @@ public class ForgeDataProviders {
 
         @Override
         public TagsProvider<Item> itemTags(Consumer<TagProvider.TagConsumer<Item>> tags) {
-            return add(out -> new ItemTagsProvider(out, worldRegistries(), ComputerCraftAPI.MOD_ID) {
+            return add(out -> new ItemTagsProvider(out, worldRegistries()) {
                 @Override
                 protected void addTags(HolderLookup.Provider registries) {
                     tags.accept(tag -> new BlockItemTagAppender<>(tag(tag)) {
@@ -93,7 +108,7 @@ public class ForgeDataProviders {
 
         @Override
         public void addModels(Consumer<BlockModelGenerators> blocks, Consumer<ItemModelGenerators> items) {
-            add(out -> new ModelProvider(out, ComputerCraftAPI.MOD_ID) {
+            add(out -> new ModelProvider(out) {
                 @Override
                 protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
                     blocks.accept(blockModels);

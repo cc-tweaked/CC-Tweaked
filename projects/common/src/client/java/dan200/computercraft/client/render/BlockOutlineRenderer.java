@@ -11,7 +11,9 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.CommonColors;
@@ -31,27 +33,32 @@ public final class BlockOutlineRenderer {
      *
      * @param transform    The current transformations.
      * @param bufferSource The buffer source.
+     * @param levelState   The level's rendering state.
+     * @param state        The block's rendering state.
      * @param renderer     The function to render a highlight.
-     * @param camera       The current camera.
-     * @param hit          The hit result of the block we're rendering.
      * @see LevelRenderer#submitBlockOutline(PoseStack, SubmitNodeCollector, LevelRenderState)
      */
-    public static void render(PoseStack transform, SubmitNodeCollector bufferSource, Renderer renderer, Camera camera, BlockHitResult hit) {
-        var cameraPos = camera.position();
-        var xOffset = hit.getBlockPos().getX() - cameraPos.x();
-        var yOffset = hit.getBlockPos().getY() - cameraPos.y();
-        var zOffset = hit.getBlockPos().getZ() - cameraPos.z();
+    public static void render(PoseStack transform, SubmitNodeCollector bufferSource, LevelRenderState levelState, BlockOutlineRenderState state, Renderer renderer) {
+        var cameraPos = levelState.cameraRenderState.pos;
+        var pos = state.pos();
 
         transform.pushPose();
-        transform.translate(xOffset, yOffset, zOffset);
+        transform.translate(pos.getX() - cameraPos.x, pos.getY() - cameraPos.y, pos.getZ() - cameraPos.z);
 
-        var highContrast = Minecraft.getInstance().options.highContrastBlockOutline().get();
-        if (highContrast) {
-            bufferSource.submitCustomGeometry(transform, RenderTypes.secondaryBlockOutline(), (p, b) -> renderer.render(p, b, 0xff000000, 7f));
+        if (state.highContrast()) {
+            bufferSource.submitCustomGeometry(transform, RenderTypes.lines(), (p, b) -> renderer.render(p, b, 0xff000000, 7f));
         }
 
-        var colour = highContrast ? CommonColors.HIGH_CONTRAST_DIAMOND : ARGB.color(0x66, CommonColors.BLACK);
-        bufferSource.submitCustomGeometry(transform, RenderTypes.lines(), (p, b) -> renderer.render(p, b, colour, Minecraft.getInstance().getWindow().getAppropriateLineWidth()));
+        var colour = state.highContrast() ? CommonColors.HIGH_CONTRAST_DIAMOND : ARGB.color(0x66, CommonColors.BLACK);
+        RenderType mainRenderType;
+        if (state.highContrast()) {
+            mainRenderType = RenderTypes.linesDepthBias();
+        } else if (Minecraft.getInstance().gameRenderer.useImprovedTransparency()) {
+            mainRenderType = RenderTypes.linesTranslucentNoDepthWrite();
+        } else {
+            mainRenderType = RenderTypes.linesTranslucent();
+        }
+        bufferSource.submitCustomGeometry(transform, mainRenderType, (p, b) -> renderer.render(p, b, colour, Minecraft.getInstance().getWindow().getAppropriateLineWidth()));
 
         transform.popPose();
     }

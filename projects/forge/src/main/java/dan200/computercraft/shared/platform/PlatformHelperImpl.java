@@ -6,7 +6,6 @@ package dan200.computercraft.shared.platform;
 
 import com.google.auto.service.AutoService;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.ArgumentType;
 import dan200.computercraft.ComputerCraft;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.media.IMedia;
@@ -21,8 +20,6 @@ import dan200.computercraft.shared.config.ConfigFile;
 import dan200.computercraft.shared.network.container.ContainerData;
 import dan200.computercraft.shared.util.InventoryUtil;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -106,18 +103,18 @@ public class PlatformHelperImpl implements PlatformHelper {
     }
 
     @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>> I registerArgumentTypeInfo(Class<A> klass, I info) {
-        return ArgumentTypeInfos.registerByClass(klass, info);
-    }
-
-    @Override
     public <C extends AbstractContainerMenu, T extends ContainerData> MenuType<C> createMenuType(StreamCodec<RegistryFriendlyByteBuf, T> codec, ContainerData.Factory<C, T> factory) {
         return IMenuTypeExtension.create((id, player, data) -> factory.create(id, player, codec.decode(data)));
     }
 
     @Override
     public void openMenu(Player player, Component title, MenuConstructor menu, ContainerData data) {
-        player.openMenu(new SimpleMenuProvider(menu, title), data::toBytes);
+        player.openMenu(new SimpleMenuProvider(menu, title) {
+            @Override
+            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                data.toBytes(buffer);
+            }
+        });
     }
 
     @Override
@@ -200,13 +197,13 @@ public class PlatformHelperImpl implements PlatformHelper {
             Tags.Items.DUSTS_REDSTONE,
             Tags.Items.STRINGS,
             Tags.Items.LEATHERS,
-            Tags.Items.GLASS_PANES,
+            Tags.BlockItems.GLASS_PANES.item(),
             Tags.Items.INGOTS_GOLD,
-            Tags.Items.STORAGE_BLOCKS_GOLD,
+            Tags.BlockItems.STORAGE_BLOCKS_GOLD.item(),
             Tags.Items.INGOTS_IRON,
             Tags.Items.DYES,
             Tags.Items.ENDER_PEARLS,
-            Tags.Items.CHESTS_WOODEN,
+            Tags.BlockItems.CHESTS_WOODEN.item(),
             Tags.Items.SHULKER_BOXES
         );
     }
@@ -375,15 +372,14 @@ public class PlatformHelperImpl implements PlatformHelper {
 
         @Override
         public Predicate<CommandSourceStack> registerCommand(String command, UserLevel fallback) {
-            var node = registerNode(
+            return PermissionAPI.requires(registerNode(
                 "command." + command, PermissionTypes.BOOLEAN,
-                (player, uuid, context) -> player != null && fallback.test(player)
-            );
-
-            return source -> {
-                var player = source.getPlayer();
-                return player == null ? fallback.test(source) : PermissionAPI.getPermission(player, node);
-            };
+                (permissions, _, _) -> {
+                    if (permissions == null) return false;
+                    var player = permissions.player();
+                    return player == null ? fallback.test(permissions) : fallback.test(player);
+                }
+            ));
         }
 
         @Override

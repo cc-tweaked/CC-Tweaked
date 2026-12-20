@@ -39,7 +39,7 @@ public class TurtleCompareCommand implements TurtleCommand {
                 // See if the block drops anything with the same ID as itself
                 // (try 5 times to try and beat random number generators)
                 for (var i = 0; i < 5 && lookAtStack.isEmpty(); i++) {
-                    var drops = Block.getDrops(lookAtState, (ServerLevel) world, newPosition, world.getBlockEntity(newPosition));
+                    var drops = Block.getDrops(lookAtState, (ServerLevel) world, newPosition, world.getBlockEntity(newPosition), null, ItemStack.EMPTY);
                     if (!drops.isEmpty()) {
                         for (var drop : drops) {
                             if (drop.getItem() == lookAtBlock.asItem()) {

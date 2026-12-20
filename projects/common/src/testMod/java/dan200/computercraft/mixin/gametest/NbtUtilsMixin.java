@@ -28,9 +28,8 @@ abstract class NbtUtilsMixin {
     @SuppressWarnings("unused")
     private static void structureToSnbt(CompoundTag tag, CallbackInfoReturnable<String> ci) {
         // Load in the structure, strip out air, then save it back again.
-        var structure = new StructureTemplate();
         var version = NbtUtils.getDataVersion(tag, 500);
-        structure.load(BuiltInRegistries.BLOCK, DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), tag, version));
+        var structure = StructureTemplate.load(BuiltInRegistries.BLOCK, DataFixTypes.STRUCTURE.updateToCurrentVersion(DataFixers.getDataFixer(), tag, version));
 
         var palette = ((StructureTemplateAccessor) structure).getPalettes().get(0);
         palette.blocks().removeIf(x -> x.state().isAir());

@@ -6,7 +6,7 @@ package dan200.computercraft.client;
 
 import com.google.common.reflect.TypeToken;
 import dan200.computercraft.api.ComputerCraftAPI;
-import dan200.computercraft.api.client.turtle.RegisterTurtleModelEvent;
+import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.client.platform.ClientNetworkContextImpl;
 import dan200.computercraft.client.platform.ForgeModelKey;
 import dan200.computercraft.client.platform.ModelKey;
@@ -20,16 +20,23 @@ import net.minecraft.client.renderer.feature.submit.SubmitNode;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ResolvableModel;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.context.ContextKey;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.*;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterFeatureRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
 import net.neoforged.neoforge.client.model.standalone.UnbakedStandaloneModel;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
+import net.neoforged.neoforge.client.registries.NewClientRegistryEvent;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -46,6 +53,11 @@ public final class ForgeClientRegistry {
     static final ContextKey<ExtendedItemFrameRenderState> ITEM_FRAME_STATE = new ContextKey<>(Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, "item_frame"));
 
     private ForgeClientRegistry() {
+    }
+
+    @SubscribeEvent
+    public static void registerRegistries(NewClientRegistryEvent event) {
+        event.create(new RegistryBuilder<>(TurtleUpgradeModel.typeRegistry()));
     }
 
     @SubscribeEvent
@@ -73,36 +85,6 @@ public final class ForgeClientRegistry {
     }
 
     @SubscribeEvent
-    public static void registerTurtleModels(RegisterTurtleModelEvent event) {
-        ClientRegistry.registerTurtleModels(event);
-    }
-
-    @SubscribeEvent
-    public static void registerItemModels(RegisterItemModelsEvent event) {
-        ClientRegistry.registerItemModels(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerItemColours(RegisterColorHandlersEvent.ItemTintSources event) {
-        ClientRegistry.registerItemColours(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerSelectItemProperties(RegisterSelectItemModelPropertyEvent event) {
-        ClientRegistry.registerSelectItemProperties(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerConditionalItemProperties(RegisterConditionalItemModelPropertyEvent event) {
-        ClientRegistry.registerConditionalItemProperties(event::register);
-    }
-
-    @SubscribeEvent
-    public static void registerMenuScreens(RegisterMenuScreensEvent event) {
-        ClientRegistry.registerMenuScreens(event::register);
-    }
-
-    @SubscribeEvent
     public static void registerRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(new TypeToken<ItemFrameRenderer<?>>() {
         }, (e, s) -> {
@@ -123,11 +105,6 @@ public final class ForgeClientRegistry {
     }
 
     @SubscribeEvent
-    public static void registerDebugScreenEntries(RegisterDebugEntriesEvent event) {
-        ClientRegistry.registerDebugScreenEntries(event::register);
-    }
-
-    @SubscribeEvent
     public static void registerFeatureRenderers(RegisterFeatureRenderersEvent event) {
         ClientRegistry.registerFeatureRenderers(new ClientRegistry.RegisterFeatureRenderer() {
             @Override
@@ -138,8 +115,13 @@ public final class ForgeClientRegistry {
     }
 
     @SubscribeEvent
-    public static void setupClient(FMLClientSetupEvent event) {
-        ClientRegistry.register();
+    public static void register(RegisterEvent event) {
+        ClientRegistry.register(new ClientRegistry.RegistryWriter() {
+            @Override
+            public <T> void register(ResourceKey<Registry<T>> registry, Identifier key, T factory) {
+                event.register(registry, key, () -> factory);
+            }
+        });
     }
 
     private record ModelWrapper<U, T>(

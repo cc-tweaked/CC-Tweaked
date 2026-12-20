@@ -5,10 +5,8 @@
 package dan200.computercraft.shared.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.suggestion.Suggestions;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.core.metrics.Metrics;
 import dan200.computercraft.shared.ModRegistry;
@@ -27,6 +25,8 @@ import dan200.computercraft.shared.network.container.ComputerContainerData;
 import dan200.computercraft.shared.platform.PlatformHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Relative;
@@ -83,9 +83,9 @@ public final class CommandComputerCraft {
                 .requires(ModRegistry.Permissions.PERMISSION_QUEUE)
                 .arg(
                     RequiredArgumentBuilder.<CommandSourceStack, ComputerSelector>argument("computer", ComputerArgumentType.get())
-                        .suggests((context, builder) -> Suggestions.empty())
+                        .suggests(SuggestLiteralString.suggestLiteral())
                 )
-                .argManyValue("args", StringArgumentType.string(), List.of())
+                .argManyValue("args", StringArgument.string(), List.of())
                 .executes((c, a) -> queue(ComputerArgumentType.getMany(c, "computer"), a)))
 
             .then(command("view")
@@ -98,7 +98,7 @@ public final class CommandComputerCraft {
                 .then(command("start").executes(c -> trackStart(c.getSource())))
                 .then(command("stop").executes(c -> trackStop(c.getSource())))
                 .then(command("dump")
-                    .argManyValue("fields", metric(), DEFAULT_FIELDS)
+                    .argManyValue("fields", metric().toBrigadier(), DEFAULT_FIELDS)
                     .executes((c, f) -> trackDump(c.getSource(), f))))
         );
     }

@@ -46,9 +46,19 @@
         }
     ],
     "depends": {
-        "fabricloader": ">=0.19.4",
-        "fabric-api": ">=0.166.2",
-        "minecraft": ">=26.3 <26.4"
+        "fabricloader": ">=0.20.1",
+        "fabric-api": ">=0.169.3",
+        "minecraft": ">=26.4.1 <26.5"
     },
-    "accessWidener": "computercraft.accesswidener"
+    "accessWidener": "computercraft.accesswidener",
+    "custom": {
+        "fabric:mod_protocol_v1": [
+            {
+                "id": "computercraft:id",
+                "name": "CC: Tweaked",
+                "version": "${version}",
+                "require": "${version}"
+            }
+        ]
+    }
 }

@@ -63,12 +63,12 @@ public class DiskRecipe extends NormalCraftingRecipe {
 
     @Override
     public List<RecipeDisplay> display() {
-        return Arrays.stream(DyeColor.values()).<RecipeDisplay>map(colour ->
+        return Arrays.stream(Colour.values()).<RecipeDisplay>map(colour ->
             new ShapelessCraftingRecipeDisplay(
-                Stream.concat(ingredients.stream(), Stream.of(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ColourUtils.getDyeTag(colour)))))
+                Stream.concat(ingredients.stream(), Stream.of(Ingredient.of(BuiltInRegistries.ITEM.getOrThrow(ColourUtils.getDyeTag(DyeColor.byId(15 - colour.ordinal()))))))
                     .map(Ingredient::display).toList(),
                 new SlotDisplay.ItemStackSlotDisplay(new ItemStackTemplate(ModRegistry.Items.DISK.get(), DataComponentPatch.builder()
-                    .set(DataComponents.DYED_COLOR, new DyedItemColor(colour.getTextureDiffuseColor()))
+                    .set(DataComponents.DYED_COLOR, new DyedItemColor(colour.getARGB()))
                     .build())),
                 new SlotDisplay.ItemSlotDisplay(Items.CRAFTING_TABLE)
             )

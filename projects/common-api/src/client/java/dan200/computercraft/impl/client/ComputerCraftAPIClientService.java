@@ -5,8 +5,11 @@
 package dan200.computercraft.impl.client;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import dan200.computercraft.api.client.turtle.TurtleUpgradeModel;
 import dan200.computercraft.impl.Services;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.Nullable;
 
@@ -23,6 +26,8 @@ public interface ComputerCraftAPIClientService {
     }
 
     Codec<TurtleUpgradeModel.Unbaked> getTurtleUpgradeModelCodec();
+
+    ResourceKey<Registry<MapCodec<? extends TurtleUpgradeModel.Unbaked>>> getTurtleModelRegistry();
 
     final class Instance {
         static final @Nullable ComputerCraftAPIClientService INSTANCE;

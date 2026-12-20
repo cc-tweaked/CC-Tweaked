@@ -6,6 +6,7 @@ package dan200.computercraft.shared.util;
 
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,15 +29,27 @@ public final class RegistryHelper {
     /**
      * Find a registry from a {@link ResourceKey}, throwing if it does not exist.
      *
+     * @param registries The registry of registries.
+     * @param id         The id of the registry.
+     * @param <T>        The contents of the registry
+     * @return The associated registry.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> Registry<T> getRegistry(Registry<? extends Registry<?>> registries, ResourceKey<Registry<T>> id) {
+        var registry = (Registry<T>) registries.getValue(id.identifier());
+        if (registry == null) throw new IllegalArgumentException("Unknown registry " + id);
+        return registry;
+    }
+
+    /**
+     * Find a registry from a {@link ResourceKey}, throwing if it does not exist.
+     *
      * @param id  The id of the registry.
      * @param <T> The contents of the registry
      * @return The associated registry.
      */
-    @SuppressWarnings("unchecked")
     public static <T> Registry<T> getRegistry(ResourceKey<Registry<T>> id) {
-        var registry = (Registry<T>) BuiltInRegistries.REGISTRY.getValue(id.identifier());
-        if (registry == null) throw new IllegalArgumentException("Unknown registry " + id);
-        return registry;
+        return getRegistry(BuiltInRegistries.REGISTRY, id);
     }
 
     /**
@@ -91,7 +104,14 @@ public final class RegistryHelper {
         return StreamCodec.of(
             (_, _) -> {
             },
-            x -> x.registryAccess().lookupOrThrow(registryKey)
+            x -> {
+                var holderGetter = x.registries().lookupOrThrow(registryKey);
+                if (!(holderGetter instanceof HolderLookup<T> registryLookup)) {
+                    throw new DecoderException("Registry " + registryKey + " is not a RegistryLookup");
+                }
+
+                return registryLookup;
+            }
         );
     }
 }

@@ -29,7 +29,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static net.minecraft.util.Util.writeAndReadTypedOrThrow;
+import static net.minecraft.util.datafix.ExtraDataFixUtils.writeAndReadTypedOrThrow;
 
 /**
  * Additional fixers to convert CC's item NBT to use components.
@@ -122,7 +122,7 @@ public class ComponentizationFixers {
 
     private static void moveUpgradeToComponent(ItemStackComponentizationFix.ItemStackData data, Dynamic<?> ops, UpgradeKeys keys, String component) {
         // Rewrite {Upgrade:"foo",UpgradeItem:...UpgradeData:...} to {cc:upgrade:{id:"foo", "item": ..., components:...}}
-        var upgrade = data.removeTag(keys.id()).asString(null);
+        var upgrade = data.removeTag(keys.id()).asString().result().orElse(null);
         if (upgrade == null) return;
         data.setComponent(component, createUpgradeData(ops, upgrade, data.removeTag(keys.item()), true, data.removeTag(keys.data())));
     }
@@ -185,7 +185,7 @@ public class ComponentizationFixers {
 
     private static Dynamic<?> moveUpgradeData(Dynamic<?> ops, UpgradeKeys keys) {
         // Rewrite {Upgrade:"foo",UpgradeItem:...,UpgradeData:...} to {Upgrade:{id:"foo", item: ..., components:...}}
-        var upgradeId = ops.get(keys.id()).asString(null);
+        var upgradeId = ops.get(keys.id()).asString().result().orElse(null);
         if (upgradeId == null) return ops;
 
         return ops.set(keys.id(), createUpgradeData(ops, upgradeId, ops.get(keys.item()), false, ops.get(keys.data()))).remove(keys.item()).remove(keys.data());
@@ -193,7 +193,7 @@ public class ComponentizationFixers {
 
     private static Dynamic<?> fixOverlay(Dynamic<?> overlay) {
         // Rewrite known overlays to their new ids.
-        var overlayId = overlay.asString(null);
+        var overlayId = overlay.asString().result().orElse(null);
         if (overlayId == null) return overlay;
 
         return switch (overlayId) {

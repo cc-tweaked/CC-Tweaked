@@ -12,13 +12,13 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.CommandNode;
 import dan200.computercraft.shared.command.arguments.RepeatArgumentType;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.SerializableArgument;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-import static dan200.computercraft.shared.command.Exceptions.ARGUMENT_EXPECTED;
 import static dan200.computercraft.shared.command.builder.HelpingArgumentBuilder.literal;
 
 /**
@@ -57,7 +57,8 @@ public class CommandBuilder<S> implements CommandNodeBuilder<S, Command<S>> {
     }
 
     public <T> CommandNodeBuilder<S, ArgCommand<S, List<T>>> argManyValue(String name, ArgumentType<T> type, List<T> empty) {
-        return argMany(name, RepeatArgumentType.some(type, ARGUMENT_EXPECTED), empty);
+        var wrapper = SerializableArgument.unwrapOrThrow(type);
+        return argMany(name, RepeatArgumentType.some((SerializableArgument.ContextFree<T>) wrapper), empty);
     }
 
     public <T> CommandNodeBuilder<S, ArgCommand<S, List<T>>> argManyValue(String name, ArgumentType<T> type, T defaultValue) {
@@ -73,7 +74,7 @@ public class CommandBuilder<S> implements CommandNodeBuilder<S, Command<S>> {
 
             // The node for one or more arguments
             ArgumentBuilder<S, ?> moreArg = RequiredArgumentBuilder
-                .<S, List<T>>argument(name, type)
+                .<S, List<T>>argument(name, type.toBrigadier())
                 .executes(ctx -> command.run(ctx, getList(ctx, name)));
 
             // Chain all of them together!

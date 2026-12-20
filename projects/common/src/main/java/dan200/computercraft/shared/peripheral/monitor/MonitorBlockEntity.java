@@ -15,7 +15,7 @@ import dan200.computercraft.shared.util.BlockEntityHelpers;
 import dan200.computercraft.shared.util.TickScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.block.Block;
@@ -214,7 +214,7 @@ public class MonitorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public final CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public final CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         var nbt = super.getUpdateTag(registries);
         nbt.putInt(NBT_X, xIndex);
         nbt.putInt(NBT_Y, yIndex);

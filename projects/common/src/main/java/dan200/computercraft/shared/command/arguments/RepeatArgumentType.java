@@ -4,20 +4,19 @@
 
 package dan200.computercraft.shared.command.arguments;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import com.mojang.serialization.JsonOps;
-import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.ArgumentTypeInfos;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.ComponentSerialization;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import dan200.computercraft.shared.command.Exceptions;
+import net.minecraft.commands.ParseContext;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,21 +32,30 @@ import java.util.concurrent.CompletableFuture;
  *
  * @param <T> The type of each value returned.
  */
-public final class RepeatArgumentType<T> implements ArgumentType<List<T>> {
-    private final ArgumentType<T> child;
-    private final SimpleCommandExceptionType some;
+public final class RepeatArgumentType<T> implements SerializableArgument<List<T>> {
+    private static final Codec<SerializableArgument<?>> ARGUMENT_CODEC = BuiltInRegistries.COMMAND_ARGUMENT_TYPE
+        .byNameCodec()
+        .dispatch(SerializableArgument::type, SerializableArgument.Type::codec);
 
-    private RepeatArgumentType(ArgumentType<T> child, SimpleCommandExceptionType some) {
+    private static final MapCodec<RepeatArgumentType<?>> CODEC = ARGUMENT_CODEC.fieldOf("argument")
+        .xmap(x -> new RepeatArgumentType<>((SerializableArgument.ContextFree<?>) x), x -> x.child);
+
+    public static final Type<RepeatArgumentType<?>> TYPE = new SerializableArgument.Type<>(
+        CODEC, ByteBufCodecs.fromCodecWithRegistries(CODEC.codec())
+    );
+
+    private final SerializableArgument.ContextFree<T> child;
+
+    private RepeatArgumentType(SerializableArgument.ContextFree<T> child) {
         this.child = child;
-        this.some = some;
     }
 
-    public static <T> RepeatArgumentType<T> some(ArgumentType<T> appender, SimpleCommandExceptionType missing) {
-        return new RepeatArgumentType<>(appender, missing);
+    public static <T> RepeatArgumentType<T> some(SerializableArgument.ContextFree<T> appender) {
+        return new RepeatArgumentType<>(appender);
     }
 
     @Override
-    public List<T> parse(StringReader reader) throws CommandSyntaxException {
+    public List<T> parse(StringReader reader, ParseContext context) throws CommandSyntaxException {
         var hadSome = false;
         List<T> out = new ArrayList<>();
         while (true) {
@@ -55,7 +63,7 @@ public final class RepeatArgumentType<T> implements ArgumentType<List<T>> {
             if (!reader.canRead()) break;
 
             var startParse = reader.getCursor();
-            out.add(child.parse(reader));
+            out.add(child.parse(reader, context));
             hadSome = true;
 
             if (reader.getCursor() == startParse) {
@@ -66,13 +74,13 @@ public final class RepeatArgumentType<T> implements ArgumentType<List<T>> {
         // Note that each child may return an empty list, we just require that some actual input
         // was consumed.
         // We should probably review that this is sensible in the future.
-        if (!hadSome) throw some.createWithContext(reader);
+        if (!hadSome) throw Exceptions.ARGUMENT_EXPECTED.createWithContext(reader);
 
         return Collections.unmodifiableList(out);
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+    public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
         var reader = new StringReader(builder.getInput());
         reader.setCursor(builder.getStart());
         var previous = reader.getCursor();
@@ -98,50 +106,9 @@ public final class RepeatArgumentType<T> implements ArgumentType<List<T>> {
         return child.getExamples();
     }
 
-    public static <T> ArgumentTypeInfo<RepeatArgumentType<T>, ? extends ArgumentTypeInfo.Template<RepeatArgumentType<T>>> type() {
-        return new TypeInfo<>();
-    }
-
-    private static final class TypeInfo<T> implements ArgumentTypeInfo<RepeatArgumentType<T>, Template<T>> {
-        @Override
-        public void serializeToNetwork(RepeatArgumentType.Template<T> arg, FriendlyByteBuf buf) {
-            ArgumentUtils.serializeToNetwork(buf, arg.child);
-            ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.encode(buf, ArgumentUtils.getMessage(arg.some));
-        }
-
-        @Override
-        public RepeatArgumentType.Template<T> deserializeFromNetwork(FriendlyByteBuf buf) {
-            @SuppressWarnings("unchecked")
-            var child = (ArgumentTypeInfo.Template<ArgumentType<T>>) ArgumentUtils.deserialize(buf);
-
-            var message = ComponentSerialization.TRUSTED_CONTEXT_FREE_STREAM_CODEC.decode(buf);
-            return new RepeatArgumentType.Template<>(this, child, new SimpleCommandExceptionType(message));
-        }
-
-        @Override
-        public RepeatArgumentType.Template<T> unpack(RepeatArgumentType<T> argumentType) {
-            return new RepeatArgumentType.Template<T>(this, ArgumentTypeInfos.unpack(argumentType.child), argumentType.some);
-        }
-
-        @Override
-        public void serializeToJson(RepeatArgumentType.Template<T> arg, JsonObject json) {
-            json.add("child", ArgumentUtils.serializeToJson(arg.child));
-            json.add("error", ComponentSerialization.CODEC.encodeStart(JsonOps.INSTANCE, ArgumentUtils.getMessage(arg.some)).getOrThrow());
-        }
-    }
-
-    private record Template<T>(
-        TypeInfo<T> info, ArgumentTypeInfo.Template<ArgumentType<T>> child, SimpleCommandExceptionType some
-    ) implements ArgumentTypeInfo.Template<RepeatArgumentType<T>> {
-        @Override
-        public RepeatArgumentType<T> instantiate(CommandBuildContext commandBuildContext) {
-            var child = child().instantiate(commandBuildContext);
-            return RepeatArgumentType.some(child, some());
-        }
-
-        @Override
-        public ArgumentTypeInfo<RepeatArgumentType<T>, ?> type() {
-            return info;
-        }
+    @Override
+    @SuppressWarnings("unchecked")
+    public Type<RepeatArgumentType<T>> type() {
+        return (Type<RepeatArgumentType<T>>) (Type<?>) TYPE;
     }
 }

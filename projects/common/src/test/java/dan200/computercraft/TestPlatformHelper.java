@@ -6,7 +6,6 @@ package dan200.computercraft;
 
 import com.google.auto.service.AutoService;
 import com.mojang.authlib.GameProfile;
-import com.mojang.brigadier.arguments.ArgumentType;
 import dan200.computercraft.api.media.IMedia;
 import dan200.computercraft.api.network.wired.WiredElement;
 import dan200.computercraft.api.peripheral.IPeripheral;
@@ -15,7 +14,6 @@ import dan200.computercraft.impl.ComputerCraftAPIService;
 import dan200.computercraft.shared.config.ConfigFile;
 import dan200.computercraft.shared.network.container.ContainerData;
 import dan200.computercraft.shared.platform.*;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -69,11 +67,6 @@ public class TestPlatformHelper extends AbstractComputerCraftAPI implements Plat
     @Override
     public PermissionRegistry createPermissionRegistry() {
         throw new UnsupportedOperationException("Cannot create PermissionRegistry inside tests");
-    }
-
-    @Override
-    public <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>, I extends ArgumentTypeInfo<A, T>> I registerArgumentTypeInfo(Class<A> klass, I info) {
-        throw new UnsupportedOperationException("Cannot register ArgumentTypeInfo inside tests");
     }
 
     @Override

@@ -11,6 +11,7 @@ import dan200.computercraft.shared.recipe.TransformShapedRecipe;
 import dan200.computercraft.shared.recipe.TransformShapelessRecipe;
 import dan200.computercraft.shared.util.SafeDispatchCodec;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -44,7 +45,7 @@ public interface RecipeFunction {
     /**
      * The codec to read and write {@link RecipeFunction}s with.
      */
-    Codec<RecipeFunction> CODEC = SafeDispatchCodec.ofRegistry(REGISTRY, RecipeFunction::getType, Type::codec);
+    Codec<RecipeFunction> CODEC = SafeDispatchCodec.ofRegistry(BuiltInRegistries.REGISTRY, REGISTRY, RecipeFunction::getType, Type::codec);
 
     /**
      * A codec for a list of functions.

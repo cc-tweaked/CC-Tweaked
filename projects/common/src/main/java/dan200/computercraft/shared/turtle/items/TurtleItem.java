@@ -13,7 +13,6 @@ import dan200.computercraft.impl.UpgradeData;
 import dan200.computercraft.impl.UpgradeManager;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.turtle.blocks.TurtleBlock;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
@@ -30,13 +29,9 @@ public class TurtleItem extends BlockItem {
         return UpgradeManager.getName(getDescriptionId(), getUpgrade(stack, TurtleSide.LEFT), getUpgrade(stack, TurtleSide.RIGHT));
     }
 
-    private static String getCreatorModId(ItemStack stack) {
-        return TurtleUpgrades.instance().getOwner(getUpgradeWithData(stack, TurtleSide.LEFT), getUpgradeWithData(stack, TurtleSide.RIGHT));
-    }
-
     @ForgeOverride
-    public String getCreatorModId(HolderLookup.Provider registries, ItemStack stack) {
-        return getCreatorModId(stack);
+    public String getCreatorModId(ItemStack stack) {
+        return TurtleUpgrades.instance().getOwner(getUpgradeWithData(stack, TurtleSide.LEFT), getUpgradeWithData(stack, TurtleSide.RIGHT));
     }
 
     @FabricOverride

@@ -6,6 +6,7 @@ package dan200.computercraft.shared.command.arguments;
 
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.Suggestions;
@@ -15,8 +16,8 @@ import dan200.computercraft.shared.computer.core.ServerComputer;
 import dan200.computercraft.shared.computer.core.ServerContext;
 import net.minecraft.advancements.predicates.MinMaxBounds;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -44,7 +45,7 @@ public record ComputerSelector(
 ) {
     private static final ComputerSelector all = new ComputerSelector("@c[]", null, OptionalInt.empty(), null, null, null, null);
 
-    private static final UuidArgument uuidArgument = UuidArgument.uuid();
+    private static final ArgumentType<UUID> uuidArgument = UuidArgument.uuid();
 
     /**
      * A {@link ComputerSelector} which matches all computers.
@@ -194,7 +195,7 @@ public record ComputerSelector(
      * @param builder The builder containing the current input.
      * @return The possible suggestions.
      */
-    public static CompletableFuture<Suggestions> suggest(CommandContext<?> context, SuggestionsBuilder builder) {
+    public static CompletableFuture<Suggestions> suggest(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) {
         var remaining = builder.getRemaining();
 
         if (remaining.startsWith("@")) {
@@ -208,7 +209,7 @@ public record ComputerSelector(
         }
     }
 
-    private static CompletableFuture<Suggestions> suggestSelector(CommandContext<?> context, StringReader reader) {
+    private static CompletableFuture<Suggestions> suggestSelector(CommandContext<? extends SuggestionContext> context, StringReader reader) {
         Set<Option> seenOptions = new HashSet<>();
         var builder = new Builder();
 
@@ -245,7 +246,7 @@ public record ComputerSelector(
     }
 
     private static CompletableFuture<Suggestions> suggestOptions(StringReader reader) {
-        return SharedSuggestionProvider.suggest(options().values(), suggestions(reader), Option::name, Option::tooltip);
+        return SuggestionContext.suggest(options().values(), suggestions(reader), Option::name, Option::tooltip);
     }
 
     private static SuggestionsBuilder suggestions(StringReader reader) {
@@ -292,12 +293,12 @@ public record ComputerSelector(
             new Option(
                 "family",
                 (reader, builder) -> builder.family = parseFamily(reader),
-                (source, builder) -> SharedSuggestionProvider.suggest(Arrays.stream(ComputerFamily.values()).map(x -> x.name().toLowerCase(Locale.ROOT)), builder)
+                (_, builder) -> SuggestionContext.suggest(Arrays.stream(ComputerFamily.values()).map(x -> x.name().toLowerCase(Locale.ROOT)), builder)
             ),
             new Option(
                 "distance",
                 (reader, builder) -> builder.range = MinMaxBounds.Doubles.fromReader(reader),
-                (source, builder) -> Suggestions.empty()
+                (_, _) -> Suggestions.empty()
             ),
         };
 
@@ -350,19 +351,12 @@ public record ComputerSelector(
     }
 
     private interface SuggestionProvider {
-        CompletableFuture<Suggestions> suggest(CommandContext<?> source, SuggestionsBuilder builder);
+        CompletableFuture<Suggestions> suggest(CommandContext<? extends SuggestionContext> source, SuggestionsBuilder builder);
     }
 
     private static SuggestionProvider suggestComputers(Function<ServerComputer, @Nullable String> renderer) {
-        return (anyContext, builder) -> suggestOnServer(anyContext, context -> {
-            var remaining = builder.getRemaining();
-            for (var computer : ServerContext.get(context.getSource().getServer()).registry().getComputers()) {
-                var converted = renderer.apply(computer);
-                if (converted != null && converted.startsWith(remaining)) {
-                    builder.suggest(converted);
-                }
-            }
-            return builder.buildFuture();
-        });
+        return (context, builder) -> suggestOnServer(context, server ->
+            SuggestionContext.suggest(ServerContext.get(server).registry().getComputers().stream().map(renderer).filter(Objects::nonNull), builder)
+        );
     }
 }

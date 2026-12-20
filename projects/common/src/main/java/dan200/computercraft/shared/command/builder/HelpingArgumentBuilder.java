@@ -5,13 +5,18 @@
 package dan200.computercraft.shared.command.builder;
 
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.RedirectModifier;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.brigadier.tree.RootCommandNode;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandBox;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ParseContext;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +24,6 @@ import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.function.Predicate;
-import java.util.stream.Stream;
 
 import static dan200.computercraft.core.util.Nullability.assertNonNull;
 import static dan200.computercraft.shared.command.text.ChatHelpers.coloured;
@@ -30,7 +34,6 @@ import static dan200.computercraft.shared.command.text.ChatHelpers.coloured;
  */
 public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<CommandSourceStack> {
     private final Collection<HelpingArgumentBuilder> children = new ArrayList<>();
-    private @Nullable Predicate<CommandSourceStack> requirement;
 
     private HelpingArgumentBuilder(String literal) {
         super(literal);
@@ -38,23 +41,6 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
 
     public static HelpingArgumentBuilder choice(String literal) {
         return new HelpingArgumentBuilder(literal);
-    }
-
-    @Override
-    public HelpingArgumentBuilder requires(Predicate<CommandSourceStack> requirement) {
-        this.requirement = requirement;
-        return this;
-    }
-
-    @Override
-    public Predicate<CommandSourceStack> getRequirement() {
-        if (requirement != null) return requirement;
-
-        var requirements = Stream.concat(
-            children.stream().map(ArgumentBuilder::getRequirement),
-            getArguments().stream().map(CommandNode::getRequirement)
-        ).toList();
-        return x -> requirements.stream().anyMatch(y -> y.test(x));
     }
 
     @Override
@@ -97,7 +83,7 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
     private LiteralCommandNode<CommandSourceStack> buildImpl(String id, String command) {
         var helpCommand = new HelpCommand(id, command);
         var node = new LiteralCommandNode<>(getLiteral(), helpCommand, getRequirement(), getRedirect(), getRedirectModifier(), isFork());
-        helpCommand.node = node;
+        var convertedNode = helpCommand.node = convert(node);
 
         // Set up a /... help command
         var helpNode = LiteralArgumentBuilder.<CommandSourceStack>literal("help").executes(helpCommand);
@@ -108,7 +94,7 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
 
             helpNode.then(LiteralArgumentBuilder.<CommandSourceStack>literal(child.getName())
                 .requires(child.getRequirement())
-                .executes(helpForChild(child, id, command))
+                .executes(helpForChild(convertedNode, id, command))
                 .build()
             );
         }
@@ -119,7 +105,7 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
             node.addChild(child);
             helpNode.then(LiteralArgumentBuilder.<CommandSourceStack>literal(child.getName())
                 .requires(child.getRequirement())
-                .executes(helpForChild(child, id, command))
+                .executes(helpForChild(convertedNode, id, command))
                 .redirect(child.getChild("help"))
                 .build()
             );
@@ -138,7 +124,7 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
         private final String id;
         private final String command;
         @Nullable
-        LiteralCommandNode<CommandSourceStack> node;
+        CommandNode<ParseContext> node;
 
         private HelpCommand(String id, String command) {
             this.id = id;
@@ -152,20 +138,21 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
         }
     }
 
-    private static Command<CommandSourceStack> helpForChild(CommandNode<CommandSourceStack> node, String id, String command) {
+    private static Command<CommandSourceStack> helpForChild(CommandNode<ParseContext> node, String id, String command) {
         return context -> {
             context.getSource().sendSuccess(() -> getHelp(context, node, id + "." + node.getName().replace('-', '_'), command + " " + node.getName()), false);
             return 0;
         };
     }
 
-    private static Component getHelp(CommandContext<CommandSourceStack> context, CommandNode<CommandSourceStack> node, String id, String command) {
+    private static Component getHelp(CommandContext<CommandSourceStack> context, CommandNode<ParseContext> node, String id, String command) {
         // An ugly hack to extract usage information from the dispatcher. We generate a temporary node, generate
         // the shorthand usage, and emit that.
-        var dispatcher = context.getSource().getServer().getCommands().getDispatcher();
-        CommandNode<CommandSourceStack> temp = new LiteralCommandNode<>("_", null, x -> true, null, null, false);
+        var dispatcher = context.getSource().getServer().getCommands().parseBox();
+        var parseContext = ParseContext.of(context.getSource());
+        CommandNode<ParseContext> temp = new LiteralCommandNode<>("_", null, x -> true, null, null, false);
         temp.addChild(node);
-        var usage = assertNonNull(dispatcher.getSmartUsage(temp, context.getSource()).get(node)).substring(node.getName().length());
+        var usage = assertNonNull(dispatcher.getSmartUsage(temp, parseContext).get(node)).substring(node.getName().length());
 
         var output = Component.literal("")
             .append(coloured("/" + command + usage, HEADER))
@@ -175,7 +162,7 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
             .append(Component.translatable("commands." + id + ".desc"));
 
         for (var child : node.getChildren()) {
-            if (!child.canUse(context.getSource()) || !(child instanceof LiteralCommandNode)) {
+            if (!child.canUse(parseContext) || !(child instanceof LiteralCommandNode)) {
                 continue;
             }
 
@@ -189,5 +176,42 @@ public final class HelpingArgumentBuilder extends LiteralArgumentBuilder<Command
         }
 
         return output;
+    }
+
+    public static CommandNode<ParseContext> convert(CommandNode<CommandSourceStack> command) {
+        var root = new RootCommandNode<CommandSourceStack>();
+        root.addChild(command);
+        var newRoot = new SuggestionNodeConverter().convert(root);
+        return newRoot.getChildren().stream().findFirst().orElseThrow();
+    }
+
+    private static final class SuggestionNodeConverter extends CommandBox.NodeConverter<CommandSourceStack, ParseContext> {
+        private static final Command<ParseContext> commandPlaceholder = var0 -> {
+            throw new IllegalStateException("Can't execute commands in suggestion mode");
+        };
+
+        private static final RedirectModifier<ParseContext> redirectPlaceholder = var0 -> {
+            throw new IllegalStateException("Can't execute redirections in suggestion mode");
+        };
+
+        @Override
+        protected @Nullable Predicate<ParseContext> convert(Predicate<CommandSourceStack> requirement) {
+            return null;
+        }
+
+        @Override
+        protected Command<ParseContext> convert(Command<CommandSourceStack> command) {
+            return commandPlaceholder;
+        }
+
+        @Override
+        protected RedirectModifier<ParseContext> convert(RedirectModifier<CommandSourceStack> redirectModifier) {
+            return redirectPlaceholder;
+        }
+
+        @Override
+        protected @Nullable SuggestionProvider<ParseContext> convert(SuggestionProvider<CommandSourceStack> customSuggestions) {
+            return null;
+        }
     }
 }

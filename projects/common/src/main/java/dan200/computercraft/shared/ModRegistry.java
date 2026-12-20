@@ -4,7 +4,6 @@
 
 package dan200.computercraft.shared;
 
-import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dan200.computercraft.api.ComputerCraftAPI;
@@ -20,6 +19,7 @@ import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.upgrades.UpgradeBase;
 import dan200.computercraft.api.upgrades.UpgradeType;
+import dan200.computercraft.core.util.Colour;
 import dan200.computercraft.core.util.Nullability;
 import dan200.computercraft.impl.PocketUpgrades;
 import dan200.computercraft.impl.TurtleUpgrades;
@@ -102,8 +102,7 @@ import dan200.computercraft.shared.util.DataComponentUtil;
 import dan200.computercraft.shared.util.NonNegativeId;
 import dan200.computercraft.shared.util.StorageCapacity;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -517,25 +516,12 @@ public final class ModRegistry {
     }
 
     static class ArgumentTypes {
-        static final RegistrationHelper<ArgumentTypeInfo<?, ?>> REGISTRY = PlatformHelper.get().createRegistrationHelper(Registries.COMMAND_ARGUMENT_TYPE);
-
-        @SuppressWarnings("unchecked")
-        private static <T extends ArgumentType<?>> void registerUnsafe(String name, Class<T> type, ArgumentTypeInfo<?, ?> serializer) {
-            REGISTRY.register(name, () -> PlatformHelper.get().registerArgumentTypeInfo(type, (ArgumentTypeInfo<T, ?>) serializer));
-        }
-
-        private static <T extends ArgumentType<?>> void register(String name, Class<T> type, ArgumentTypeInfo<T, ?> serializer) {
-            REGISTRY.register(name, () -> PlatformHelper.get().registerArgumentTypeInfo(type, serializer));
-        }
-
-        private static <T extends ArgumentType<?>> void register(String name, Class<T> type, T instance) {
-            register(name, type, SingletonArgumentInfo.contextFree(() -> instance));
-        }
+        static final RegistrationHelper<SerializableArgument.Type<?>> REGISTRY = PlatformHelper.get().createRegistrationHelper(Registries.COMMAND_ARGUMENT_TYPE);
 
         static {
-            register("tracking_field", TrackingFieldArgumentType.class, TrackingFieldArgumentType.metric());
-            register("computer", ComputerArgumentType.class, ComputerArgumentType.get());
-            registerUnsafe("repeat", RepeatArgumentType.class, RepeatArgumentType.type());
+            REGISTRY.register("tracking_field", () -> TrackingFieldArgumentType.TYPE);
+            REGISTRY.register("computer", () -> ComputerArgumentType.TYPE);
+            REGISTRY.register("repeat", () -> RepeatArgumentType.TYPE);
         }
     }
 
@@ -620,8 +606,8 @@ public final class ModRegistry {
                 out.accept(Items.PRINTED_BOOK.get());
 
                 out.accept(Items.DISK_DRIVE.get());
-                for (var colour : DyeColor.values()) {
-                    out.accept(DataComponentUtil.createDyedStack(Items.DISK.get(), colour.getTextureDiffuseColor()));
+                for (var colour : Colour.VALUES) {
+                    out.accept(DataComponentUtil.createDyedStack(Items.DISK.get(), colour.getARGB()));
                 }
             })
             .build());

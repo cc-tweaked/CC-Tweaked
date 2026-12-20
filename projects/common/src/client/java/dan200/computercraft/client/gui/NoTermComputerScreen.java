@@ -60,7 +60,7 @@ public class NoTermComputerScreen<T extends AbstractComputerMenu> extends Screen
         super.init();
 
         terminal = addWidget(new TerminalWidget(menu.getTerminal(), computerInput, computerActions, 0, 0));
-        terminal.visible = false;
+        terminal.setVisible(false);
         terminal.active = false;
         setFocused(terminal);
     }
@@ -104,8 +104,8 @@ public class NoTermComputerScreen<T extends AbstractComputerMenu> extends Screen
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         var font = minecraft.font;
         var lines = font.split(HELP, (int) (width * 0.8));
@@ -117,7 +117,7 @@ public class NoTermComputerScreen<T extends AbstractComputerMenu> extends Screen
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         // Skip rendering the background.
     }
 }

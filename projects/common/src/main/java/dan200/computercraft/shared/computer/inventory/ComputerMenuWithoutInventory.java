@@ -10,6 +10,7 @@ import dan200.computercraft.shared.network.container.ComputerContainerData;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.function.Predicate;
@@ -34,7 +35,7 @@ public class ComputerMenuWithoutInventory extends AbstractComputerMenu {
     }
 
     private void addSlots(Inventory player) {
-        for (var i = 0; i < 9; i++) addSlot(new InvisibleSlot(player, i));
+        for (var i = 0; i < 9; i++) addSlot(new InvisibleSlot(player, i, Slot.Section.HOTBAR));
     }
 
     @Override

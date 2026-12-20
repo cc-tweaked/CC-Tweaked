@@ -18,6 +18,8 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.cuboid.ItemTransform;
+import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -31,14 +33,10 @@ import org.joml.Matrix4fc;
  * <p>
  * In most cases, upgrades can use one of the existing implementations of {@link TurtleUpgradeModel} (e.g.
  * {@link BasicUpgradeModel} or {@link ItemUpgradeModel}), and do not need to subclass it. However, in the cases where
- * a custom model is required, one should use
- * {@code dan200.computercraft.api.client.FabricComputerCraftAPIClient#registerTurtleUpgradeModel} to register a
- * model on Fabric and {@code dan200.computercraft.api.client.turtle.RegisterTurtleModelEvent} to register one
- * on Forge.
+ * a custom model is required, one should add your model's codec to the {@link #typeRegistry()}.
  * <p>
  * See {@link ITurtleUpgrade} for a full example of registering turtle upgrades and their models.
  *
- * @see RegisterTurtleUpgradeModel For multi-loader registration support.
  * @see ItemUpgradeModel A {@code TurtleUpgradeModel} which uses the upgrade's item.
  * @see BasicUpgradeModel A {@code TurtleUpgradeModel} which renders a simple model.
  */
@@ -52,6 +50,15 @@ public interface TurtleUpgradeModel {
      * The codec used to read/write {@linkplain TurtleUpgradeModel.Unbaked unbaked upgrade models}.
      */
     Codec<TurtleUpgradeModel.Unbaked> CODEC = Codec.lazyInitialized(() -> ComputerCraftAPIClientService.get().getTurtleUpgradeModelCodec());
+
+    /**
+     * The registry key for turtle upgrade model types.
+     *
+     * @return The registry key.
+     */
+    static ResourceKey<Registry<MapCodec<? extends TurtleUpgradeModel.Unbaked>>> typeRegistry() {
+        return ComputerCraftAPIClientService.get().getTurtleModelRegistry();
+    }
 
     /**
      * Render this upgrade to an {@link ItemStackRenderState}. This is used for rendering the item form of the upgrade.

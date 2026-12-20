@@ -69,7 +69,7 @@ class CCTestCommand {
                 return 0;
             }))
 
-            .then(command("give-computer").arg("item", ItemArgument.item(buildContext)).executes(context -> {
+            .then(command("give-computer").arg("item", ItemArgument.item()).executes(context -> {
                 var item = context.getArgument("item", ItemInput.class);
 
                 var player = context.getSource().getPlayerOrException();

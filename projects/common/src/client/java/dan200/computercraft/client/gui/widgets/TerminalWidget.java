@@ -7,7 +7,6 @@ package dan200.computercraft.client.gui.widgets;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import dan200.computercraft.client.gui.ClientComputerActions;
 import dan200.computercraft.client.gui.ClientComputerInput;
@@ -17,6 +16,7 @@ import dan200.computercraft.core.input.UserComputerInput;
 import dan200.computercraft.core.terminal.Terminal;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -25,7 +25,6 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
@@ -215,13 +214,13 @@ public class TerminalWidget extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!visible) return;
 
         var scissor = graphics.scissorStack.peek();
         var terminalPose = new Matrix3x2f(graphics.pose());
         var terminalTextures = TextureSetup.singleTextureWithLightmap(
-            graphics.minecraft.getTextureManager().getTexture(FixedWidthFontRenderer.FONT).getTextureView(),
+            graphics.minecraft.getTextureManager().getTexture(FixedWidthFontRenderer.FONT).textureView(),
             RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST)
         );
 
@@ -270,8 +269,8 @@ public class TerminalWidget extends AbstractWidget {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.TEXT;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.TEXT;
         }
     }
 
@@ -292,8 +291,8 @@ public class TerminalWidget extends AbstractWidget {
         }
 
         @Override
-        public RenderPipeline pipeline() {
-            return RenderPipelines.TEXT;
+        public GuiPipeline pipeline() {
+            return GuiPipeline.TEXT;
         }
     }
 }

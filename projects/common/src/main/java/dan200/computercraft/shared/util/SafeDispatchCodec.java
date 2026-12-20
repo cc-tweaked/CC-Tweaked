@@ -56,6 +56,7 @@ public final class SafeDispatchCodec<K, V> extends MapCodec<V> {
      * This decodes the {@code "type"} field of a map (using {@code typeCodec}), and then uses {@code instanceCodec} to
      * find the codec that should be used for that type.
      *
+     * @param rootRegistry  The root registry.
      * @param typeRegistry  The built-in registry of types.
      * @param type          The function to get the type of an instance.
      * @param instanceCodec The codec to decode an instance.
@@ -63,8 +64,12 @@ public final class SafeDispatchCodec<K, V> extends MapCodec<V> {
      * @param <V>           The type of values.
      * @return The dispatch codec.
      */
-    public static <K, V> Codec<V> ofRegistry(ResourceKey<Registry<K>> typeRegistry, Function<V, K> type, Function<K, MapCodec<? extends V>> instanceCodec) {
-        return codec(Codec.lazyInitialized(() -> RegistryHelper.getRegistry(typeRegistry).byNameCodec()), type, instanceCodec);
+    public static <K, V> Codec<V> ofRegistry(Registry<? extends Registry<?>> rootRegistry, ResourceKey<Registry<K>> typeRegistry, Function<V, K> type, Function<K, MapCodec<? extends V>> instanceCodec) {
+        if (!rootRegistry.key().identifier().equals(typeRegistry.registry())) {
+            throw new IllegalArgumentException("Root registry must match typeRegistry");
+        }
+
+        return codec(Codec.lazyInitialized(() -> RegistryHelper.getRegistry(rootRegistry, typeRegistry).byNameCodec()), type, instanceCodec);
     }
 
     @Override
