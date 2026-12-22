@@ -10,6 +10,10 @@ know their position, finding the distance to those computers (with
 [`modem_message`]), and using that to derive its position from theirs (with a
 process known as [trilateration](https://en.wikipedia.org/wiki/Trilateration).
 
+A wireless modem connected to the computer over a wired network can also be
+used. In this case, the returned position is that of the wireless modem, not
+of the computer itself.
+
 @module gps
 @since 1.31
 @see gps_setup
