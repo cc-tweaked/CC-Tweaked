@@ -10,15 +10,16 @@ know their position, finding the distance to those computers (with
 [`modem_message`]), and using that to derive its position from theirs (with a
 process known as [trilateration](https://en.wikipedia.org/wiki/Trilateration).
 
-A wireless modem connected to the computer over a wired network can also be
-used. In this case, the returned position is that of the wireless modem, not
-of the computer itself.
+[`gps.locate`] will also use a wireless modem connected to the computer over a
+wired network. In this case, the returned position is that of the block the
+wireless modem is attached to, not of the computer itself. Note that the
+`gps host` program does not support this, and needs a wireless modem attached
+directly to the computer.
 
 @module gps
 @since 1.31
 @see gps_setup
 ]]
-
 local expect = dofile("rom/modules/main/cc/expect.lua").expect
 
 --- The channel which GPS requests and responses are broadcast on.
@@ -95,13 +96,19 @@ function locate(_nTimeout, _bDebug)
         return commands.getBlockPosition()
     end
 
-    -- Find a modem
+   -- Find a modem
     local sModemSide = nil
     for _, sSide in ipairs(rs.getSides()) do
         if peripheral.getType(sSide) == "modem" and peripheral.call(sSide, "isWireless") then
             sModemSide = sSide
             break
         end
+    end
+
+    -- Otherwise, look for a wireless modem connected over a wired network
+    if sModemSide == nil then
+        local modem = peripheral.find("modem", function(_, m) return m.isWireless() end)
+        if modem then sModemSide = peripheral.getName(modem) end
     end
 
     if sModemSide == nil then
