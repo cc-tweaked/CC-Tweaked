@@ -26,8 +26,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
-public class ResourceUtils {
+public final class ResourceUtils {
     private static final Logger LOG = LoggerFactory.getLogger(ResourceUtils.class);
+
+    private ResourceUtils() {
+    }
 
     /**
      * A version of {@link SimpleJsonResourceReloadListener} that loads entries in parallel.

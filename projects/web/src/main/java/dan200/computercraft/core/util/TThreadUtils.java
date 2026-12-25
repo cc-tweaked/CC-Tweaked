@@ -11,7 +11,10 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * Replacement for {@link ThreadUtils} that does not use {@link CycleDetectingLockFactory}.
  */
-public class TThreadUtils {
+public final class TThreadUtils {
+    private TThreadUtils() {
+    }
+
     @SuppressWarnings("ForbiddenAPI")
     public static ReentrantLock newReentrantLock(String name) {
         return new ReentrantLock();

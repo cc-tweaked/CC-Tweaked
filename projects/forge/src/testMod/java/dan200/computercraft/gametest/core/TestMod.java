@@ -5,7 +5,9 @@
 package dan200.computercraft.gametest.core;
 
 import dan200.computercraft.export.Exporter;
+import dan200.computercraft.gametest.api.ClientTestEnvironment;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -38,6 +40,7 @@ public class TestMod {
         var tests = TestHooks.loadTests();
         modBus.addListener((RegisterEvent event) -> {
             for (var test : tests) event.register(Registries.TEST_FUNCTION, test.getId(), test::getFunction);
+            event.register(Registries.TEST_ENVIRONMENT_DEFINITION_TYPE, Identifier.fromNamespaceAndPath(TestHooks.MOD_ID, "client"), () -> ClientTestEnvironment.CODEC);
         });
         modBus.addListener((RegisterGameTestsEvent event) -> {
             for (var test : tests) event.registerTest(test.getId(), test.getInstance());

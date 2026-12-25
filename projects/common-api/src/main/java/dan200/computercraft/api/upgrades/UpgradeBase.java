@@ -75,6 +75,7 @@ public interface UpgradeBase {
      * @param stack The stack to check. This is guaranteed to be non-empty and match {@link #getCraftingIngredient()}.
      * @return If this stack may be used to equip this upgrade.
      */
+    @SuppressWarnings("LessReferenceEquality") // Intentional short-circuiting.
     default boolean isItemSuitable(ItemStack stack) {
         return true;
     }

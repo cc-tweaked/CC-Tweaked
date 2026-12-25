@@ -140,6 +140,7 @@ import java.util.function.*;
  * <p>
  * The functions in this class should be called from a loader-specific class.
  */
+@SuppressWarnings("PrivateConstructorForUtilityClass")
 public final class ModRegistry {
     private ModRegistry() {
     }

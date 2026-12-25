@@ -17,6 +17,7 @@ import dan200.computercraft.impl.TurtleUpgrades;
 import dan200.computercraft.shared.command.CommandComputerCraft;
 import dan200.computercraft.shared.config.ConfigSpec;
 import dan200.computercraft.shared.details.FluidDetails;
+import dan200.computercraft.shared.integration.TrinketsIntegration;
 import dan200.computercraft.shared.network.NetworkMessages;
 import dan200.computercraft.shared.peripheral.generic.methods.InventoryMethods;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlock;
@@ -60,7 +61,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.function.BiFunction;
 
-public class ComputerCraft {
+public final class ComputerCraft {
     private static final LevelResource SERVERCONFIG = new LevelResource("serverconfig");
 
     /**
@@ -68,6 +69,9 @@ public class ComputerCraft {
      * namespace, but unfortunately that overrides commands, rather than merging them.
      */
     public static final String CLIENT_OPEN_FOLDER = "computercraft-open-folder";
+
+    private ComputerCraft() {
+    }
 
     public static void init() {
         for (var type : NetworkMessages.getServerbound()) {
@@ -144,6 +148,7 @@ public class ComputerCraft {
         ComputerCraftAPI.registerGenericSource(InventoryMethods::new);
 
         Peripherals.addGenericLookup(InventoryMethods::extractContainer);
+        if (FabricLoader.getInstance().isModLoaded(TrinketsIntegration.ID)) TrinketsIntegration.setup();
 
         ResourceLoader.registerBuiltinPack(
             Identifier.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, TurtleStorage.DATA_PACK_NAME),

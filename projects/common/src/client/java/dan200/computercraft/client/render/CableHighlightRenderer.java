@@ -31,7 +31,7 @@ public final class CableHighlightRenderer {
         var state = player.level().getBlockState(pos);
 
         // We only care about instances with both cable and modem.
-        if (state.getBlock() != ModRegistry.Blocks.CABLE.get() || state.getValue(CableBlock.MODEM).getFacing() == null || !state.getValue(CableBlock.CABLE)) {
+        if (!state.is(ModRegistry.Blocks.CABLE.get()) || state.getValue(CableBlock.MODEM).getFacing() == null || !state.getValue(CableBlock.CABLE)) {
             return null;
         }
 

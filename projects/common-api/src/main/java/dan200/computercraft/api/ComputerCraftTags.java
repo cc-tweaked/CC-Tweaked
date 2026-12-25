@@ -21,7 +21,10 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * Tags provided by ComputerCraft.
  */
-public class ComputerCraftTags {
+public final class ComputerCraftTags {
+    private ComputerCraftTags() {
+    }
+
     /**
      * Item tags provided by ComputerCraft.
      */
@@ -53,6 +56,13 @@ public class ComputerCraftTags {
          * @since 1.116.0
          */
         public static final TagKey<Item> DISKS = make("disks");
+
+        /**
+         * Printouts. This includes the printed page (singular), pages, and books.
+         *
+         * @since 1.123.0
+         */
+        public static final TagKey<Item> PRINTOUTS = make("printouts");
 
         /**
          * All pocket computers.

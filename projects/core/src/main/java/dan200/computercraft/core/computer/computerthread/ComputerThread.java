@@ -582,7 +582,7 @@ public final class ComputerThread implements ComputerScheduler {
         /**
          * The last time we reported a stack trace, used to avoid spamming the logs.
          */
-        AtomicLong lastReport = new AtomicLong(Long.MIN_VALUE);
+        final AtomicLong lastReport = new AtomicLong(Long.MIN_VALUE);
 
         WorkerThread(int index) {
             this.index = index;

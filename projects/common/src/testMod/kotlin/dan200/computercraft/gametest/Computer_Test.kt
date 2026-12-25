@@ -101,7 +101,7 @@ class Computer_Test {
     @GameTest
     fun Chest_resizes_on_change(context: GameTestHelper) = context.sequence {
         thenOnComputer { callPeripheral("right", "size").assertArrayEquals(27) }
-        thenExecute { context.placeItemAt(ItemStack(Items.CHEST), BlockPos(2, 1, 2), Direction.WEST) }
+        thenExecute { context.placeChestFacing(ItemStack(Items.CHEST), BlockPos(1, 0, 2), Direction.SOUTH) }
         thenIdle(1)
         thenOnComputer { callPeripheral("right", "size").assertArrayEquals(54) }
     }

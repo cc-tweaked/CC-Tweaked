@@ -4,6 +4,7 @@
 
 package dan200.computercraft.shared.integration;
 
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
 import dan200.computercraft.api.turtle.ITurtleUpgrade;
 import dan200.computercraft.api.turtle.TurtleSide;
@@ -124,7 +125,7 @@ public class UpgradeRecipeGenerator<T> {
             }
 
             return Collections.unmodifiableList(recipes);
-        } else if (stack.getItem() instanceof PocketComputerItem) {
+        } else if (stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS)) {
             // Suggest possible upgrades which can be applied to this pocket computer
             var top = PocketComputerItem.getUpgradeWithData(stack, PocketSide.TOP);
             var back = PocketComputerItem.getUpgradeWithData(stack, PocketSide.BACK);
@@ -202,7 +203,7 @@ public class UpgradeRecipeGenerator<T> {
             }
 
             return Collections.unmodifiableList(recipes);
-        } else if (stack.getItem() instanceof PocketComputerItem) {
+        } else if (stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS)) {
             List<T> recipes = new ArrayList<>(0);
 
             var top = PocketComputerItem.getUpgradeWithData(stack, PocketSide.TOP);

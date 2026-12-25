@@ -45,13 +45,15 @@ repositories {
             // Things we mirror
             includeGroup("com.simibubi.create")
             includeGroup("dev.architectury")
-            includeGroup("dev.emi")
+            includeGroup("eu.pb4")
             includeGroup("maven.modrinth")
             includeGroup("me.shedaniel.cloth")
             includeGroup("me.shedaniel")
             includeGroup("mezz.jei")
             includeGroup("net.caffeinemc")
             includeGroup("net.mezzdev.config")
+            includeGroup("org.ladysnake.cardinal-components-api")
+            includeGroup("top.theillusivec4.curios")
             includeModule("com.terraformersmc", "modmenu")
         }
     }

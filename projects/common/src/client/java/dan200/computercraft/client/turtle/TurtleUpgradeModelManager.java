@@ -23,6 +23,9 @@ public final class TurtleUpgradeModelManager {
         BasicUpgradeModel.unbaked(MissingCuboidModel.LOCATION, MissingCuboidModel.LOCATION)
     );
 
+    private TurtleUpgradeModelManager() {
+    }
+
     public static CustomModelManager<TurtleUpgradeModel.Unbaked, TurtleUpgradeModel> loader() {
         return loader;
     }

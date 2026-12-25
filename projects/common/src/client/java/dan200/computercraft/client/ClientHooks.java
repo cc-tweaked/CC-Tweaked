@@ -7,6 +7,7 @@ package dan200.computercraft.client;
 import com.mojang.blaze3d.audio.Channel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.client.pocket.ClientPocketComputers;
 import dan200.computercraft.client.render.*;
 import dan200.computercraft.client.render.monitor.MonitorHighlightRenderer;
@@ -14,10 +15,8 @@ import dan200.computercraft.client.render.monitor.MonitorRenderState;
 import dan200.computercraft.client.sound.SpeakerManager;
 import dan200.computercraft.shared.CommonHooks;
 import dan200.computercraft.shared.ModRegistry;
-import dan200.computercraft.shared.media.items.PrintoutItem;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlock;
 import dan200.computercraft.shared.peripheral.modem.wired.CableModemVariant;
-import dan200.computercraft.shared.pocket.items.PocketComputerItem;
 import dan200.computercraft.shared.util.PauseAwareTimer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -77,11 +76,11 @@ public final class ClientHooks {
         FirstPersonHandsAndItemsRenderer renderer, PlayerRenderState player, PoseStack transform, SubmitNodeCollector collector,
         int lightTexture, InteractionHand hand, float pitch, float equipProgress, float swingProgress, ItemStack stack
     ) {
-        if (stack.getItem() instanceof PocketComputerItem) {
+        if (stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS)) {
             PocketItemRenderer.INSTANCE.renderItemFirstPerson(renderer, player, transform, collector, lightTexture, hand, pitch, equipProgress, swingProgress, stack);
             return true;
         }
-        if (stack.getItem() instanceof PrintoutItem) {
+        if (stack.is(ComputerCraftTags.Items.PRINTOUTS)) {
             PrintoutItemRenderer.INSTANCE.renderItemFirstPerson(renderer, player, transform, collector, lightTexture, hand, pitch, equipProgress, swingProgress, stack);
             return true;
         }
@@ -105,7 +104,7 @@ public final class ClientHooks {
 
     public static BlockState getBlockBreakingState(BlockState state, BlockPos pos) {
         // Only apply to cables which have both a cable and modem
-        if (state.getBlock() != ModRegistry.Blocks.CABLE.get()
+        if (!state.is(ModRegistry.Blocks.CABLE.get())
             || !state.getValue(CableBlock.CABLE)
             || state.getValue(CableBlock.MODEM) == CableModemVariant.None
         ) {

@@ -15,13 +15,15 @@ import org.jspecify.annotations.Nullable;
 /**
  * The model manager for {@link TurtleOverlay}s.
  */
-public class TurtleOverlayManager {
+public final class TurtleOverlayManager {
     private static final CustomModelManager<TurtleOverlay.Unbaked, TurtleOverlay> loader = new CustomModelManager<>(
         "turtle overlay", FileToIdConverter.json(TurtleOverlay.SOURCE), TurtleOverlay.CODEC,
         TurtleOverlay.Unbaked::bake,
         new TurtleOverlay.Unbaked(MissingCuboidModel.LOCATION, false)
     );
 
+    private TurtleOverlayManager() {
+    }
 
     public static CustomModelManager<TurtleOverlay.Unbaked, TurtleOverlay> loader() {
         return loader;

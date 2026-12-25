@@ -34,7 +34,6 @@ import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemStackTemplate
-import net.minecraft.world.item.context.UseOnContext
 import net.minecraft.world.item.crafting.CraftingInput
 import net.minecraft.world.item.crafting.CraftingRecipe
 import net.minecraft.world.item.crafting.RecipeType
@@ -49,8 +48,6 @@ import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.Property
-import net.minecraft.world.phys.BlockHitResult
-import net.minecraft.world.phys.Vec3
 import org.hamcrest.Matchers
 import org.hamcrest.StringDescription
 import kotlin.jvm.optionals.getOrNull
@@ -357,16 +354,15 @@ fun GameTestHelper.setContainerItem(pos: BlockPos, slot: Int, item: ItemStack) {
 }
 
 /**
- * An alternative version to [GameTestHelper.placeAt], which sets the player's held item first.
- *
- * This is required for compatibility with Forge, which uses the in-hand stack, rather than the stack requested.
+ * Place a chest (or other similar block) facing a particular direction.
  */
-fun GameTestHelper.placeItemAt(stack: ItemStack, pos: BlockPos, direction: Direction) {
+fun GameTestHelper.placeChestFacing(stack: ItemStack, pos: BlockPos, direction: Direction) {
     val player = makeMockPlayer(GameType.CREATIVE)
+    // We place the chest against the floor and set up the player to look in a certain direction instead.
+    player.yRot = direction.toYRot()
+    // NeoForge reads the held item, so make sure that's set too.
     player.setItemInHand(InteractionHand.MAIN_HAND, stack)
-    val absolutePos = absolutePos(pos.relative(direction))
-    val hit = BlockHitResult(Vec3.atCenterOf(absolutePos), direction, absolutePos, false)
-    stack.useOn(UseOnContext(player, InteractionHand.MAIN_HAND, hit))
+    placeAt(player, stack, pos, Direction.UP)
 }
 
 /**

@@ -204,7 +204,10 @@ public class GeneratorTest {
         }
     }
 
-    public static class NonInstance {
+    public static final class NonInstance {
+        private NonInstance() {
+        }
+
         @LuaFunction
         public static void go() {
         }

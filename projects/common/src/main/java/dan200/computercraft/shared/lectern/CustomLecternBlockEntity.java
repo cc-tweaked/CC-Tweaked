@@ -4,6 +4,7 @@
 
 package dan200.computercraft.shared.lectern;
 
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.core.computer.ComputerSide;
 import dan200.computercraft.shared.ModRegistry;
@@ -11,7 +12,6 @@ import dan200.computercraft.shared.container.BasicContainer;
 import dan200.computercraft.shared.container.SingleContainerData;
 import dan200.computercraft.shared.media.PrintoutMenu;
 import dan200.computercraft.shared.media.items.PrintoutData;
-import dan200.computercraft.shared.media.items.PrintoutItem;
 import dan200.computercraft.shared.network.container.ComputerContainerData;
 import dan200.computercraft.shared.platform.ComponentAccess;
 import dan200.computercraft.shared.platform.PlatformHelper;
@@ -89,7 +89,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
     }
 
     int getRedstoneSignal() {
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             var progress = pageCount > 1 ? (float) page / (pageCount - 1) : 1F;
             return Mth.floor(progress * 14f) + 1;
         }
@@ -101,7 +101,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
      * Called after the item has changed. This sets up the state for the new item.
      */
     private void itemChanged() {
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             pageCount = PrintoutData.getOrEmpty(item).pages();
             page = Math.clamp(page, 0, pageCount - 1);
         } else {
@@ -118,9 +118,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
     void tick() {
         if (item.getItem() instanceof PocketComputerItem pocket) {
             // Get our pocket computer, and tick it.
-            var brain = pocket.getOrCreateBrain(pocketHolder, item);
-            brain.computer().keepAlive();
-            pocket.tick(item, pocketHolder, brain);
+            var brain = pocket.tickAndKeepAlive(item, pocketHolder);
 
             // Update the peripheral if the peripheral or brain has changed.
             if (refreshPeripheral || brain != activePocketBrain) {
@@ -163,7 +161,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
 
         if (!item.isEmpty()) tag.store(NBT_ITEM, ItemStack.CODEC, item);
-        if (item.getItem() instanceof PrintoutItem) tag.putInt(NBT_PAGE, page);
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) tag.putInt(NBT_PAGE, page);
     }
 
     @Override
@@ -182,7 +180,7 @@ public final class CustomLecternBlockEntity extends BlockEntity {
 
     void openMenu(Player player) {
         var item = getItem();
-        if (item.getItem() instanceof PrintoutItem) {
+        if (item.is(ComputerCraftTags.Items.PRINTOUTS)) {
             player.openMenu(new SimpleMenuProvider((id, inventory, entity) -> new PrintoutMenu(
                 id, new LecternContainer(), 0,
                 p -> Container.stillValidBlockEntity(this, p, Container.DEFAULT_DISTANCE_BUFFER),

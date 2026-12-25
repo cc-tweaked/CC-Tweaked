@@ -35,7 +35,10 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntPr
 import java.util.List;
 import java.util.function.Supplier;
 
-class LootTableProvider {
+final class LootTableProvider {
+    private LootTableProvider() {
+    }
+
     public static List<SubProviderEntry> getTables() {
         return List.of(
             new SubProviderEntry(c -> () -> LootTableProvider.registerBlocks(c), LootContextParamSets.BLOCK),

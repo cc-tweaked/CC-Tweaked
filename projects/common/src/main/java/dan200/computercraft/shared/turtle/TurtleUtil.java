@@ -14,7 +14,10 @@ import dan200.computercraft.shared.util.WorldUtil;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
-public class TurtleUtil {
+public final class TurtleUtil {
+    private TurtleUtil() {
+    }
+
     /**
      * Get a view of the turtle's inventory. This should be used when transferring items from the turtle.
      *

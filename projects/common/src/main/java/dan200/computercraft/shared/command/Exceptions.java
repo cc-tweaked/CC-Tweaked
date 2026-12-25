@@ -29,6 +29,9 @@ public final class Exceptions {
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_OPTION = EntitySelectorOptions.ERROR_UNKNOWN_OPTION;
     public static final DynamicCommandExceptionType ERROR_INAPPLICABLE_OPTION = EntitySelectorOptions.ERROR_INAPPLICABLE_OPTION;
 
+    private Exceptions() {
+    }
+
     private static SimpleCommandExceptionType translated(String key) {
         return new SimpleCommandExceptionType(Component.translatable(key));
     }

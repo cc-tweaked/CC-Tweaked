@@ -163,6 +163,10 @@ interface AddressPredicate {
             // IETF Protocol Assignments ([RFC 2928](https://datatracker.ietf.org/doc/html/rfc2928)).
             // This includes various sub-allocations including TEREDO and ORCHID.
             "2001::/23",
+            // Documentation ([RFC 3849](https://www.rfc-editor.org/info/rfc3849/)).
+            "2001:db8::/32",
+            // Documentation ([RFC 9637](https://www.rfc-editor.org/info/rfc9637/)).
+            "3fff::/20",
             // Unique Local address ([RFC 4193](https://datatracker.ietf.org/doc/html/rfc4193)). See also
             // [Wikipedia](https://en.wikipedia.org/wiki/Unique_local_address).
             "fc00::/7"

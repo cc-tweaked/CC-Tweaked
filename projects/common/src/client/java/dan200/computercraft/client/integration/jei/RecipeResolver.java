@@ -5,9 +5,8 @@
 package dan200.computercraft.client.integration.jei;
 
 import dan200.computercraft.api.ComputerCraftAPI;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.shared.integration.UpgradeRecipeGenerator;
-import dan200.computercraft.shared.pocket.items.PocketComputerItem;
-import dan200.computercraft.shared.turtle.items.TurtleItem;
 import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.advanced.ISimpleRecipeManagerPlugin;
 import net.minecraft.core.HolderLookup;
@@ -56,13 +55,13 @@ class RecipeResolver implements ISimpleRecipeManagerPlugin<RecipeHolder<Crafting
     @Override
     public boolean isHandledInput(ITypedIngredient<?> input) {
         return input.getIngredient() instanceof ItemStack stack
-            && (stack.getItem() instanceof TurtleItem || stack.getItem() instanceof PocketComputerItem || resolver.isUpgrade(stack));
+            && (stack.is(ComputerCraftTags.Items.TURTLE) || stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS) || resolver.isUpgrade(stack));
     }
 
     @Override
     public boolean isHandledOutput(ITypedIngredient<?> output) {
         return output.getIngredient() instanceof ItemStack stack
-            && (stack.getItem() instanceof TurtleItem || stack.getItem() instanceof PocketComputerItem);
+            && (stack.is(ComputerCraftTags.Items.TURTLE) || stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS));
     }
 
     @Override

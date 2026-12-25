@@ -16,17 +16,16 @@
         "jsxFactory": "h",
         // Strict Type-Checking Options
         "strict": true,
+        "checkJs": true,
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "noImplicitReturns": true,
         "noFallthroughCasesInSwitch": true,
         "verbatimModuleSyntax": true,
         "forceConsistentCasingInFileNames": true,
-
-        // Needed for some of our internal stuff.
-        "allowSyntheticDefaultImports": true,
     },
     "include": [
+        "rolldown.config.js",
         "src/htmlTransform",
         "src/frontend",
     ]

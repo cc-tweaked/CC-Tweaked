@@ -12,7 +12,10 @@ import dan200.computercraft.api.lua.LuaException;
  * This should really be moved into the public API. However, until I have settled on a suitable format, we'll keep it
  * where it is used.
  */
-public class ArgumentHelpers {
+public final class ArgumentHelpers {
+    private ArgumentHelpers() {
+    }
+
     public static void assertBetween(double value, double min, double max, String message) throws LuaException {
         if (value < min || value > max || Double.isNaN(value)) {
             throw new LuaException(String.format(message, "between " + min + " and " + max));

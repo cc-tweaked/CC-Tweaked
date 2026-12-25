@@ -63,6 +63,20 @@ public class PocketComputerItem extends Item {
     }
 
     /**
+     * Tick a pocket computer, creating a {@link PocketBrain} if needed and keeping the computer alive.
+     *
+     * @param stack  The current pocket computer stack.
+     * @param holder The entity holding the pocket item.
+     * @return The current pocket brain.
+     */
+    public PocketBrain tickAndKeepAlive(ItemStack stack, PocketHolder holder) {
+        var brain = getOrCreateBrain(holder, stack);
+        brain.computer().keepAlive();
+        tick(stack, holder, brain);
+        return brain;
+    }
+
+    /**
      * Copy properties from the brain back to the item stack.
      *
      * @param stack The current pocket computer stack.
@@ -96,10 +110,7 @@ public class PocketComputerItem extends Item {
             if (invSlot < 0) return;
 
             // If we're in the inventory, create a computer and keep it alive.
-            var holder = new PocketHolder.PlayerHolder(player, invSlot);
-            var brain = getOrCreateBrain(holder, stack);
-            brain.computer().keepAlive();
-            tick(stack, holder, brain);
+            tickAndKeepAlive(stack, new PocketHolder.PlayerSlotHolder(player, invSlot));
         } else if (slot != null && entity instanceof LivingEntity living) {
             var holder = new PocketHolder.LivingEntityHolder(living, slot);
             var brain = getBrain(holder, stack);
@@ -125,7 +136,7 @@ public class PocketComputerItem extends Item {
     public InteractionResult use(Level world, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (!world.isClientSide()) {
-            var holder = new PocketHolder.PlayerHolder((ServerPlayer) player, InventoryUtil.getHandSlot(player, hand));
+            var holder = new PocketHolder.PlayerSlotHolder((ServerPlayer) player, InventoryUtil.getHandSlot(player, hand));
             var brain = getOrCreateBrain(holder, stack);
             var computer = brain.computer();
             computer.turnOn();
@@ -162,9 +173,9 @@ public class PocketComputerItem extends Item {
     @ForgeOverride
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged
-            || oldStack.getItem() != newStack.getItem()
+            || !ItemStack.isSameItem(oldStack, newStack)
             || oldStack.getCount() != newStack.getCount()
-            || oldStack.get(ModRegistry.DataComponents.COMPUTER_ID.get()) != newStack.get(ModRegistry.DataComponents.COMPUTER_ID.get());
+            || !Objects.equals(oldStack.get(ModRegistry.DataComponents.COMPUTER_ID.get()), newStack.get(ModRegistry.DataComponents.COMPUTER_ID.get()));
     }
 
     @FabricOverride

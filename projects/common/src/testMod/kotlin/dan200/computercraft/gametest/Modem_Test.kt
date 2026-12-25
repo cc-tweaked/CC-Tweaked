@@ -163,7 +163,7 @@ class Modem_Test {
         thenOnComputer {
             callRemotePeripheral("minecraft:chest_0", "size").assertArrayEquals(27)
         }
-        thenExecute { context.placeItemAt(ItemStack(Items.CHEST), BlockPos(2, 1, 2), Direction.WEST) }
+        thenExecute { context.placeChestFacing(ItemStack(Items.CHEST), BlockPos(1, 0, 2), Direction.SOUTH) }
         thenIdle(1)
         thenOnComputer {
             callRemotePeripheral("minecraft:chest_0", "size").assertArrayEquals(54)

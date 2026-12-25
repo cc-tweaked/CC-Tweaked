@@ -8,16 +8,12 @@ import dan200.computercraft.api.ComputerCraftBlockIds;
 import dan200.computercraft.api.ComputerCraftBlockItemIds;
 import dan200.computercraft.api.ComputerCraftItemIds;
 import dan200.computercraft.api.ComputerCraftTags;
-import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.integration.ExternalModTags;
-import dan200.computercraft.shared.platform.RegistryEntry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.tags.BlockItemTagAppender;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.references.BlockIds;
 import net.minecraft.references.BlockItemIds;
 import net.minecraft.references.ItemIds;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockItemTagId;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -31,7 +27,10 @@ import net.minecraft.world.level.block.Block;
  * We cannot trivially extend {@link TagsProvider}, as Forge requires an {@code ExistingFileHelper} as a constructor
  * argument. Instead, we write our tags to the wrapper interface {@link TagConsumer}.
  */
-class TagProvider {
+final class TagProvider {
+    private TagProvider() {
+    }
+
     public static void blockTags(TagConsumer<Block> tags) {
         itemAndBlockTags(i -> tags.tag(i.block()));
         tags.tag(ComputerCraftTags.Blocks.WIRED_MODEM).add(ComputerCraftBlockIds.CABLE, ComputerCraftBlockIds.WIRED_MODEM_FULL);
@@ -95,13 +94,14 @@ class TagProvider {
 
     public static void itemTags(TagConsumer<Item> tags) {
         itemAndBlockTags(i -> tags.tag(i.item()));
-        tags.tag(ComputerCraftTags.Items.WIRED_MODEM).add(ComputerCraftItemIds.WIRED_MODEM, item(ModRegistry.Items.WIRED_MODEM_FULL));
-        tags.tag(ComputerCraftTags.Items.DISKS).add(ComputerCraftItemIds.DISK, item(ModRegistry.Items.TREASURE_DISK));
-        tags.tag(ComputerCraftTags.Items.POCKET_COMPUTERS).add(ComputerCraftItemIds.POCKET_COMPUTER_NORMAL, item(ModRegistry.Items.POCKET_COMPUTER_ADVANCED));
+        tags.tag(ComputerCraftTags.Items.WIRED_MODEM).add(ComputerCraftItemIds.WIRED_MODEM, ComputerCraftItemIds.WIRED_MODEM_FULL);
+        tags.tag(ComputerCraftTags.Items.DISKS).add(ComputerCraftItemIds.DISK, ComputerCraftItemIds.TREASURE_DISK);
+        tags.tag(ComputerCraftTags.Items.POCKET_COMPUTERS).add(ComputerCraftItemIds.POCKET_COMPUTER_NORMAL, ComputerCraftItemIds.POCKET_COMPUTER_ADVANCED);
+        tags.tag(ComputerCraftTags.Items.PRINTOUTS).add(ComputerCraftItemIds.PRINTED_PAGE, ComputerCraftItemIds.PRINTED_PAGES, ComputerCraftItemIds.PRINTED_BOOK);
 
         tags.tag(ComputerCraftTags.Items.DYEABLE)
             .addTag(ComputerCraftTags.Items.TURTLE)
-            .add(ComputerCraftItemIds.DISK, ComputerCraftItemIds.POCKET_COMPUTER_NORMAL, item(ModRegistry.Items.POCKET_COMPUTER_ADVANCED));
+            .add(ComputerCraftItemIds.DISK, ComputerCraftItemIds.POCKET_COMPUTER_NORMAL, ComputerCraftItemIds.POCKET_COMPUTER_ADVANCED);
 
         tags.tag(ItemTags.PIGLIN_LOVED).add(
             ComputerCraftItemIds.COMPUTER_ADVANCED, ComputerCraftItemIds.TURTLE_ADVANCED,
@@ -112,7 +112,7 @@ class TagProvider {
         tags.tag(ItemTags.CAULDRON_CAN_REMOVE_DYE).addTag(ComputerCraftTags.Items.TURTLE);
 
         // Allow printed books to be placed in bookshelves.
-        tags.tag(ItemTags.BOOKSHELF_BOOKS).add(item(ModRegistry.Items.PRINTED_BOOK));
+        tags.tag(ItemTags.BOOKSHELF_BOOKS).add(ComputerCraftItemIds.PRINTED_BOOK);
 
         tags.tag(ComputerCraftTags.Items.TURTLE_CAN_PLACE)
             .add(ItemIds.GLASS_BOTTLE)
@@ -146,9 +146,5 @@ class TagProvider {
 
     private interface BlockItemTagConsumer {
         BlockItemTagAppender<?> tag(BlockItemTagId tag);
-    }
-
-    private static ResourceKey<Item> item(RegistryEntry<? extends Item> entry) {
-        return ResourceKey.create(Registries.ITEM, entry.id());
     }
 }

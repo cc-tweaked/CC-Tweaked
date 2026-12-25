@@ -20,6 +20,8 @@ import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.config.ConfigSpec;
 import dan200.computercraft.shared.details.FluidData;
 import dan200.computercraft.shared.integration.CreateIntegration;
+import dan200.computercraft.shared.integration.CuriosIntegration;
+import dan200.computercraft.shared.integration.TrinketsIntegration;
 import dan200.computercraft.shared.network.NetworkMessage;
 import dan200.computercraft.shared.network.NetworkMessages;
 import dan200.computercraft.shared.network.client.ClientNetworkContext;
@@ -120,6 +122,8 @@ public final class ComputerCraft {
         ForgeDetailRegistries.FLUID_STACK.addProvider(FluidData::fill);
 
         if (ModList.get().isLoaded(CreateIntegration.ID)) event.enqueueWork(CreateIntegration::setup);
+        if (ModList.get().isLoaded(CuriosIntegration.ID)) event.enqueueWork(CuriosIntegration::setup);
+        if (ModList.get().isLoaded(TrinketsIntegration.ID)) event.enqueueWork(TrinketsIntegration::setup);
     }
 
     @SubscribeEvent

@@ -48,8 +48,11 @@ import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
-public class ComputerCraftClient {
+public final class ComputerCraftClient {
     public static final RenderStateDataKey<ExtendedItemFrameRenderState> ITEM_FRAME_STATE = RenderStateDataKey.create(() -> "Extended item frame");
+
+    private ComputerCraftClient() {
+    }
 
     public static void init() {
         var clientNetwork = new ClientNetworkContextImpl();

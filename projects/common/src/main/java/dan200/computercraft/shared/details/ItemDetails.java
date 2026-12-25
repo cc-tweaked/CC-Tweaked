@@ -30,7 +30,10 @@ import java.util.stream.StreamSupport;
 /**
  * Data providers for items.
  */
-public class ItemDetails {
+public final class ItemDetails {
+    private ItemDetails() {
+    }
+
     public static void fillBasic(Map<? super String, Object> data, HolderLookup.Provider registries, ItemStack stack) {
         data.put("name", DetailHelpers.getId(BuiltInRegistries.ITEM, stack.getItem()));
         data.put("count", stack.getCount());
