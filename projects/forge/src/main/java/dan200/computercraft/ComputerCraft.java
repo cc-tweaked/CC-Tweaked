@@ -86,7 +86,6 @@ public final class ComputerCraft {
         container.registerConfig(ModConfig.Type.SERVER, ((ForgeConfigFile) ConfigSpec.serverSpec).spec());
         container.registerConfig(ModConfig.Type.CLIENT, ((ForgeConfigFile) ConfigSpec.clientSpec).spec());
 
-        if (ModList.get().isLoaded(CuriosIntegration.ID)) CuriosIntegration.setup();
         if (ModList.get().isLoaded(MoreRedIntegration.MOD_ID)) MoreRedIntegration.setup(eventBus);
     }
 
@@ -131,6 +130,7 @@ public final class ComputerCraft {
         ForgeDetailRegistries.FLUID_STACK.addProvider(FluidData::fill);
 
         if (ModList.get().isLoaded(CreateIntegration.ID)) event.enqueueWork(CreateIntegration::setup);
+        if (ModList.get().isLoaded(CuriosIntegration.ID)) event.enqueueWork(CuriosIntegration::setup);
     }
 
     @SubscribeEvent
