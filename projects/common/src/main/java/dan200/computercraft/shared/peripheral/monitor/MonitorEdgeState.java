@@ -64,5 +64,8 @@ public enum MonitorEdgeState implements StringRepresentable {
         static final int DOWN = 1 << 1;
         static final int LEFT = 1 << 2;
         static final int RIGHT = 1 << 3;
+
+        private Flags() {
+        }
     }
 }

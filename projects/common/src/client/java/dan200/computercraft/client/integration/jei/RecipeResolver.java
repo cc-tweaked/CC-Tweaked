@@ -5,9 +5,8 @@
 package dan200.computercraft.client.integration.jei;
 
 import dan200.computercraft.api.ComputerCraftAPI;
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.shared.integration.UpgradeRecipeGenerator;
-import dan200.computercraft.shared.pocket.items.PocketComputerItem;
-import dan200.computercraft.shared.turtle.items.TurtleItem;
 import mezz.jei.api.constants.RecipeTypes;
 import mezz.jei.api.recipe.IFocus;
 import mezz.jei.api.recipe.RecipeType;
@@ -43,19 +42,20 @@ class RecipeResolver implements IRecipeManagerPlugin {
 
         return switch (focus.getRole()) {
             case INPUT ->
-                stack.getItem() instanceof TurtleItem || stack.getItem() instanceof PocketComputerItem || resolver.isUpgrade(stack)
+                stack.is(ComputerCraftTags.Items.TURTLE) || stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS) || resolver.isUpgrade(stack)
                     ? List.of(RecipeTypes.CRAFTING)
                     : List.of();
-            case OUTPUT -> stack.getItem() instanceof TurtleItem || stack.getItem() instanceof PocketComputerItem
-                ? List.of(RecipeTypes.CRAFTING)
-                : List.of();
+            case OUTPUT ->
+                stack.is(ComputerCraftTags.Items.TURTLE) || stack.is(ComputerCraftTags.Items.POCKET_COMPUTERS)
+                    ? List.of(RecipeTypes.CRAFTING)
+                    : List.of();
             default -> List.of();
         };
     }
 
     @Override
     public <T, V> List<T> getRecipes(IRecipeCategory<T> recipeCategory, IFocus<V> focus) {
-        if (!(focus.getTypedValue().getIngredient() instanceof ItemStack stack) || recipeCategory.getRecipeType() != RecipeTypes.CRAFTING) {
+        if (!(focus.getTypedValue().getIngredient() instanceof ItemStack stack) || !recipeCategory.getRecipeType().equals(RecipeTypes.CRAFTING)) {
             return List.of();
         }
 

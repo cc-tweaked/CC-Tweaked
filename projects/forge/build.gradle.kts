@@ -190,6 +190,7 @@ dependencies {
     compileOnly(libs.bundles.externalMods.forge.compile)
     clientRuntimeOnly(libs.bundles.externalMods.forge.runtime)
     compileOnly(libs.create.forge) { isTransitive = false }
+    compileOnly(variantOf(libs.curios) { classifier("api") })
 
     // Depend on our other projects.
     "localImplementation"(commonClasses(project(":common")))

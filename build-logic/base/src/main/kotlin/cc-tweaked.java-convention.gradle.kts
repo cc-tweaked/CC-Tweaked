@@ -52,6 +52,11 @@ dependencies {
 project.plugins.withType(KotlinBasePlugin::class.java) {
     val kotlin = project.extensions.getByType<KotlinJvmProjectExtension>()
     kotlin.compilerOptions.jvmTarget = CCTweakedJavaVersions.KOTLIN_TARGET
+
+    // Disable the Kotlin sources task. This overwrites the file that the main sourcesJar produces, but with the wrong
+    // contents.
+    // See https://youtrack.jetbrains.com/issue/KT-54207/Kotlin-has-two-sources-tasks-kotlinSourcesJar-and-sourcesJar-that-archives-sources-to-the-same-artifact
+    tasks.named("kotlinSourcesJar") { enabled = false }
 }
 
 // Configure JavaCompile tasks with our default settings.
@@ -76,6 +81,7 @@ tasks.withType(JavaCompile::class.java).configureEach {
         check("AddNullMarkedToPackageInfo", CheckSeverity.ERROR)
         check("SystemOut", CheckSeverity.WARN)
         check("InvalidBlockTag", CheckSeverity.OFF) // Broken by @cc.xyz
+        check("InvalidSnippet", CheckSeverity.OFF) // Not present on Java 17. Can be removed on later versions.
         check("InlineMeSuggester", CheckSeverity.OFF) // Minecraft uses @Deprecated liberally
         // Too many false positives right now. Maybe we need an indirection for it later on.
         check("AssignmentExpression", CheckSeverity.OFF) // I'm a bad person.
@@ -88,6 +94,12 @@ tasks.withType(JavaCompile::class.java).configureEach {
         check("ThreadPriorityCheck", CheckSeverity.OFF)
         check("FutureReturnValueIgnored", CheckSeverity.OFF) // Too many false positives with Netty
         option("UnusedMethod:ExemptingMethodAnnotations", "dan200.computercraft.api.lua.LuaFunction")
+        check("ConstantField", CheckSeverity.WARN)
+        check("EqualsMissingNullable", CheckSeverity.WARN)
+        check("FieldCanBeFinal", CheckSeverity.WARN)
+        check("FieldCanBeLocal", CheckSeverity.WARN)
+        check("FieldCanBeStatic", CheckSeverity.WARN)
+        check("PrivateConstructorForUtilityClass", CheckSeverity.WARN)
 
         check("NullAway", CheckSeverity.ERROR)
         check("JSpecifyUnrecognizedAnnotationLocation", CheckSeverity.ERROR)

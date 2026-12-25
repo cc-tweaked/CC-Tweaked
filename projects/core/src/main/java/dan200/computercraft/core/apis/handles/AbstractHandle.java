@@ -259,7 +259,7 @@ public abstract class AbstractHandle {
      * Write a string or byte to the file.
      *
      * @param arguments The value to write.
-     * @throws LuaException If the file has been closed.
+     * @throws LuaException If the file's mount has ran out of space, or if the file has been closed.
      * @cc.tparam [1] string contents The string to write.
      * @cc.tparam [2] number charcode The byte to write, if the file was opened in binary mode.
      * @cc.changed 1.80pr1 Now accepts a string to write multiple bytes.
@@ -283,7 +283,7 @@ public abstract class AbstractHandle {
      * Write a string of characters to the file, following them with a new line character.
      *
      * @param text The text to write to the file.
-     * @throws LuaException If the file has been closed.
+     * @throws LuaException If the file's mount has ran out of space, or if the file has been closed.
      */
     public void writeLine(Coerced<ByteBuffer> text) throws LuaException {
         checkOpen();

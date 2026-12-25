@@ -33,7 +33,10 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
  * Forge-specific dispatch for {@link CommonHooks}.
  */
 @EventBusSubscriber(modid = ComputerCraftAPI.MOD_ID)
-public class ForgeCommonHooks {
+public final class ForgeCommonHooks {
+    private ForgeCommonHooks() {
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Pre event) {
         CommonHooks.onServerTickStart(event.getServer());

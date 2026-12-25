@@ -11,7 +11,10 @@ import net.minecraft.world.level.block.state.properties.Property;
 import java.util.HashMap;
 import java.util.Map;
 
-public class BlockDetails {
+public final class BlockDetails {
+    private BlockDetails() {
+    }
+
     public static void fillBasic(Map<? super String, Object> data, BlockReference block) {
         var state = block.state();
 

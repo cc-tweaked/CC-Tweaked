@@ -20,7 +20,10 @@ import org.jspecify.annotations.Nullable;
  *
  * @see net.minecraft.commands.synchronization.ArgumentUtils
  */
-class ArgumentUtils {
+final class ArgumentUtils {
+    private ArgumentUtils() {
+    }
+
     public static <A extends ArgumentType<?>> JsonObject serializeToJson(ArgumentTypeInfo.Template<A> template) {
         var object = new JsonObject();
         object.addProperty("type", "argument");

@@ -21,7 +21,10 @@ import java.util.OptionalInt;
  *
  * @see ByteBufCodecs
  */
-public class MoreStreamCodecs {
+public final class MoreStreamCodecs {
+    private MoreStreamCodecs() {
+    }
+
     public static <B extends FriendlyByteBuf, C extends Enum<C>> StreamCodec<B, C> ofEnum(Class<C> klass) {
         return new StreamCodec<>() {
             @Override

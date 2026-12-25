@@ -32,7 +32,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @EventBusSubscriber
-public class ForgeDataProviders {
+public final class ForgeDataProviders {
+    private ForgeDataProviders() {
+    }
     @SubscribeEvent
     public static void gather(GatherDataEvent event) {
         var generator = event.getGenerator();

@@ -19,7 +19,10 @@ import java.util.function.Predicate;
 /**
  * Utilities for working with {@linkplain DataComponentType data components}.
  */
-public class DataComponentUtil {
+public final class DataComponentUtil {
+    private DataComponentUtil() {
+    }
+
     public static @Nullable String getCustomName(DataComponentHolder holder) {
         return getCustomName(holder.get(DataComponents.CUSTOM_NAME));
     }

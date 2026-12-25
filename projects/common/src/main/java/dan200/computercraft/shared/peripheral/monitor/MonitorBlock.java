@@ -86,7 +86,7 @@ public class MonitorBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected final void onRemove(BlockState block, Level world, BlockPos pos, BlockState replace, boolean bool) {
-        if (block.getBlock() == replace.getBlock()) return;
+        if (block.is(replace.getBlock())) return;
 
         var tile = world.getBlockEntity(pos);
         super.onRemove(block, world, pos, replace, bool);

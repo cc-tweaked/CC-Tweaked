@@ -21,11 +21,14 @@ import net.minecraft.world.phys.BlockHitResult;
 /**
  * Tags provided by ComputerCraft.
  */
-public class ComputerCraftTags {
+public final class ComputerCraftTags {
+    private ComputerCraftTags() {
+    }
+
     /**
      * Item tags provided by ComputerCraft.
      */
-    public static class Items {
+    public static final class Items {
         /**
          * All computers. This includes normal, advanced, and command computers. It does not include turtles or pocket
          * computers.
@@ -55,6 +58,13 @@ public class ComputerCraftTags {
         public static final TagKey<Item> DISKS = make("disks");
 
         /**
+         * Printouts. This includes the printed page (singular), pages, and books.
+         *
+         * @since 1.123.0
+         */
+        public static final TagKey<Item> PRINTOUTS = make("printouts");
+
+        /**
          * All pocket computers.
          *
          * @since 1.116.0
@@ -81,12 +91,15 @@ public class ComputerCraftTags {
         private static TagKey<Item> make(String name) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, name));
         }
+
+        private Items() {
+        }
     }
 
     /**
      * Block tags provided by ComputerCraft.
      */
-    public static class Blocks {
+    public static final class Blocks {
         /**
          * All computers. This includes normal, advanced, and command computers. It does not include turtles or pocket
          * computers.
@@ -141,6 +154,9 @@ public class ComputerCraftTags {
          * when calling {@code turtle.place()}.
          */
         public static final TagKey<Block> TURTLE_CAN_USE = make("turtle_can_use");
+
+        private Blocks() {
+        }
 
         private static TagKey<Block> make(String name) {
             return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(ComputerCraftAPI.MOD_ID, name));

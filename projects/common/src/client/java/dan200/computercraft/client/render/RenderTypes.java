@@ -25,7 +25,7 @@ import java.util.function.Consumer;
 /**
  * Shared {@link RenderType}s used throughout the mod.
  */
-public class RenderTypes {
+public final class RenderTypes {
     public static final int FULL_BRIGHT_LIGHTMAP = (0xF << 4) | (0xF << 20);
 
     private static @Nullable MonitorTextureBufferShader monitorTboShader;
@@ -52,6 +52,9 @@ public class RenderTypes {
      * it is what maps use, so should behave the same as vanilla in both item frames and in-hand.
      */
     public static final RenderType PRINTOUT_BACKGROUND = RenderType.text(ResourceLocation.fromNamespaceAndPath("computercraft", "textures/gui/printout.png"));
+
+    private RenderTypes() {
+    }
 
     public static MonitorTextureBufferShader getMonitorTextureBufferShader() {
         if (monitorTboShader == null) throw new NullPointerException("MonitorTboShader has not been registered");

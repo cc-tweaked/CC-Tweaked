@@ -23,61 +23,63 @@ netty = "4.1.97.Final"
 slf4j = "2.0.9"
 
 # Core dependencies (independent of Minecraft)
-asm = "9.10.1"
+asm = "9.11.1"
 autoService = "1.1.1"
-checkerFramework = "4.2.2"
+checkerFramework = "4.5.0"
 cobalt = { strictly = "0.9.10" }
 commonsCli = "1.11.0"
 jetbrainsAnnotations = "26.1.0"
 jspecify = "1.0.1"
 jzlib = "1.1.3"
-kotlin = "2.4.10"
+kotlin = "2.5.0"
 kotlin-coroutines = "1.11.0"
 nightConfig = "3.9.0"
 
 # Minecraft mods
 complementary = "r5.9.3"
+curios = "9.6.0+1.21.1"
 emi = "1.1.7+1.21"
 fabricPermissions = "0.3.1"
 iris-fabric = "1.8.0-beta.3+1.21-fabric"
 iris-forge = "1.8.0-beta.3+1.21-neoforge"
 jei = "19.8.2.99"
+mixinExtra = "0.3.5"
 modmenu = "11.0.0-rc.4"
 moreRed = "6.0.0.3"
 rei = "16.0.729"
 sodium-fabric = "mc1.21-0.6.0-beta.1-fabric"
 sodium-forge = "mc1.21-0.6.0-beta.1-neoforge"
-mixinExtra = "0.3.5"
+trinkets = "3.10.0"
 create-forge = "6.0.0-6"
 create-fabric = "6.0.7.0+mc1.20.1-build.1716"
 
 # Testing
 hamcrest = "3.0"
 jmh = "1.37"
-jqwik = "1.10.1"
+jqwik = "1.10.2"
 junit = "6.1.3"
 junitPlatform = "6.1.3"
 openTestReporting = "0.3.0"
 
 # Build tools
 cctJavadoc = "1.9.0"
-checkstyle = "14.2.0"
-errorProne-core = "2.50.0"
-errorProne-plugin = "4.3.0"
-fabric-loom = "1.19.3"
+checkstyle = "14.5.0"
+errorProne-core = "2.54.0"
+errorProne-plugin = "5.2.0"
+fabric-loom = "1.20.2"
 githubRelease = "2.5.2"
-gradleVersions = "0.61.0"
-ideaExt = "1.3"
+gradleVersions = "0.67.0"
+ideaExt = "1.4.1"
 illuaminate = "0.1.0-83-g1131f68"
 lwjgl = "3.4.3"
 minotaur = "2.9.0"
-modDevGradle = "2.0.147"
-nullAway = "0.14.3"
+modDevGradle = "2.0.151"
+nullAway = "0.14.4"
 shadow = "9.6.1"
-spotless = "8.10.4"
-teavm = "0.16.0"
+spotless = "8.12.0"
+teavm = "0.17.1"
 vanillaExtract = "0.3.2"
-versionCatalogUpdate = "1.1.1"
+versionCatalogUpdate = "1.1.2"
 
 [libraries]
 # Normal dependencies
@@ -104,9 +106,10 @@ nightConfig-toml = { module = "com.electronwill.night-config:toml", version.ref 
 slf4j = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 
 # Minecraft mods
-complementary = {  module = "maven.modrinth:complementary-reimagined", version.ref = "complementary" }
+complementary = { module = "maven.modrinth:complementary-reimagined", version.ref = "complementary" }
 create-fabric = { module = "com.simibubi.create:create-fabric-1.20.1", version.ref = "create-fabric" }
 create-forge = { module = "com.simibubi.create:create-1.21.1", version.ref = "create-forge" }
+curios = { module = "top.theillusivec4.curios:curios-neoforge", version.ref = "curios" }
 emi = { module = "dev.emi:emi-xplat-mojmap", version.ref = "emi" }
 fabric-api = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api" }
 fabric-junit = { module = "net.fabricmc:fabric-loader-junit", version.ref = "fabric-loader" }
@@ -126,6 +129,7 @@ rei-builtin = { module = "me.shedaniel:RoughlyEnoughItems-default-plugin", versi
 rei-fabric = { module = "me.shedaniel:RoughlyEnoughItems-fabric", version.ref = "rei" }
 sodium-fabric = { module = "maven.modrinth:sodium", version.ref = "sodium.fabric" }
 sodium-forge = { module = "maven.modrinth:sodium", version.ref = "sodium.forge" }
+trinkets = { module = "dev.emi:trinkets", version.ref = "trinkets" }
 
 # Testing
 hamcrest = { module = "org.hamcrest:hamcrest", version.ref = "hamcrest" }
@@ -190,7 +194,7 @@ kotlin = ["kotlin-stdlib", "kotlin-coroutines"]
 externalMods-common = ["iris-forge", "jei-api", "nightConfig-core", "nightConfig-toml"]
 externalMods-forge-compile = ["moreRed", "iris-forge", "jei-api"]
 externalMods-forge-runtime = ["jei-forge"]
-externalMods-fabric-compile = ["fabricPermissions", "iris-fabric", "jei-api", "rei-api", "rei-builtin"]
+externalMods-fabric-compile = ["fabricPermissions", "iris-fabric", "jei-api", "rei-api", "rei-builtin", "trinkets"]
 externalMods-fabric-runtime = ["jei-fabric", "modmenu"]
 
 # Testing

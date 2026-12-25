@@ -51,6 +51,8 @@ repositories {
             includeGroup("me.shedaniel.cloth")
             includeGroup("me.shedaniel")
             includeGroup("mezz.jei")
+            includeGroup("org.ladysnake.cardinal-components-api")
+            includeGroup("top.theillusivec4.curios")
             includeModule("com.terraformersmc", "modmenu")
         }
     }

@@ -36,7 +36,7 @@ import static net.minecraft.Util.writeAndReadTypedOrThrow;
  *
  * @see ItemStackComponentizationFix
  */
-public class ComponentizationFixers {
+public final class ComponentizationFixers {
     /**
      * The version of the {@link V3818_5} schema where we apply our changes.
      */
@@ -69,6 +69,9 @@ public class ComponentizationFixers {
         private UpgradeKeys(String id, String data) {
             this(id, id + "Item", data);
         }
+    }
+
+    private ComponentizationFixers() {
     }
 
     /**

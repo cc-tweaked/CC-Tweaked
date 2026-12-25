@@ -12,6 +12,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class ModemShapes {
+    private ModemShapes() {
+    }
+
     private static final VoxelShape[] BOXES = new VoxelShape[]{
         Shapes.box(0.125, 0.0, 0.125, 0.875, 0.1875, 0.875), // Down
         Shapes.box(0.125, 0.8125, 0.125, 0.875, 1.0, 0.875), // Up

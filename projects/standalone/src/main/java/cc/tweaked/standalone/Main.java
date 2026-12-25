@@ -54,9 +54,12 @@ import static org.lwjgl.system.MemoryUtil.NULL;
  * The rendering code largely follows that of monitors: we store the terminal data in a TBO, performing the bulk of the
  * rendering logic within the fragment shader ({@code terminal.fsh}).
  */
-public class Main {
+public final class Main {
     private static final Logger LOG = LoggerFactory.getLogger(Main.class);
     private static final boolean DEBUG = Checks.DEBUG;
+
+    private Main() {
+    }
 
     private static Path parsePath(String path) throws ParseException {
         try {

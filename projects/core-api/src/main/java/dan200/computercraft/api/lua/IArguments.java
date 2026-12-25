@@ -233,8 +233,8 @@ public interface IArguments {
      */
     default Map<?, ?> getTable(int index) throws LuaException {
         var value = get(index);
-        if (!(value instanceof Map)) throw LuaValues.badArgumentOf(this, index, "table");
-        return (Map<?, ?>) value;
+        if (!(value instanceof Map<?, ?> map)) throw LuaValues.badArgumentOf(this, index, "table");
+        return map;
     }
 
     /**
@@ -368,8 +368,8 @@ public interface IArguments {
     default Optional<Map<?, ?>> optTable(int index) throws LuaException {
         var value = get(index);
         if (value == null) return Optional.empty();
-        if (!(value instanceof Map)) throw LuaValues.badArgumentOf(this, index, "map");
-        return Optional.of((Map<?, ?>) value);
+        if (!(value instanceof Map<?, ?> map)) throw LuaValues.badArgumentOf(this, index, "map");
+        return Optional.of(map);
     }
 
     /**
@@ -387,8 +387,8 @@ public interface IArguments {
     default Optional<LuaTable<?, ?>> optTableUnsafe(int index) throws LuaException {
         var value = get(index);
         if (value == null) return Optional.empty();
-        if (!(value instanceof Map)) throw LuaValues.badArgumentOf(this, index, "map");
-        return Optional.of(new ObjectLuaTable((Map<?, ?>) value));
+        if (!(value instanceof Map<?, ?> map)) throw LuaValues.badArgumentOf(this, index, "map");
+        return Optional.of(new ObjectLuaTable(map));
     }
 
     /**

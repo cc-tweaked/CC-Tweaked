@@ -9,7 +9,10 @@ import org.lwjgl.glfw.GLFW;
 /**
  * Supports for converting/translating key codes.
  */
-public class KeyConverter {
+public final class KeyConverter {
+    private KeyConverter() {
+    }
+
     /**
      * GLFW's key events refer to the physical key code, rather than the "actual" key code (with keyboard layout
      * applied).

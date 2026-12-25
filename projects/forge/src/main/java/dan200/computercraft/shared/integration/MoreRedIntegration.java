@@ -17,6 +17,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 public final class MoreRedIntegration {
     public static final String MOD_ID = "morered";
 
+    private MoreRedIntegration() {
+    }
+
     private static void onRegisterCapabilities(RegisterCapabilitiesEvent event) {
         for (var block : BuiltInRegistries.BLOCK) {
             if (!(block instanceof IBundledRedstoneBlock bundledBlock)) continue;

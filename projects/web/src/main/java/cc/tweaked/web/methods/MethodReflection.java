@@ -37,8 +37,11 @@ import java.util.function.Consumer;
  * @see StaticGenerator
  */
 @CompileTime
-class MethodReflection {
+final class MethodReflection {
     private static final Logger LOG = LoggerFactory.getLogger(MethodReflection.class);
+
+    private MethodReflection() {
+    }
 
     @Meta
     public static native boolean getMethods(Class<?> type, Consumer<NamedMethod<LuaMethod>> make);

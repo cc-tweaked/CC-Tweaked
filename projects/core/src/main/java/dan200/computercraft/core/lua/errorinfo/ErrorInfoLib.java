@@ -22,12 +22,15 @@ import static org.squiddev.cobalt.debug.DebugFrame.FLAG_ANY_HOOK;
  * This is currently an internal and deeply unstable module. It's not clear if doing this via bytecode (rather than an
  * AST) is the correct approach and/or, what the correct design is.
  */
-public class ErrorInfoLib {
+public final class ErrorInfoLib {
     private static final int MAX_DEPTH = 8;
 
     private static final RegisteredFunction[] functions = new RegisteredFunction[]{
         RegisteredFunction.ofV("info_for_nil", ErrorInfoLib::getInfoForNil),
     };
+
+    private ErrorInfoLib() {
+    }
 
     public static void add(LuaState state) throws LuaError {
         state.registry().getSubTable(Constants.LOADED).rawset("cc.internal.error_info", RegisteredFunction.bind(functions));

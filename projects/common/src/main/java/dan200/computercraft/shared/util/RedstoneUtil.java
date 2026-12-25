@@ -31,7 +31,7 @@ public final class RedstoneUtil {
         if (power >= 15) return power;
 
         var neighbour = world.getBlockState(pos);
-        return neighbour.getBlock() == Blocks.REDSTONE_WIRE
+        return neighbour.is(Blocks.REDSTONE_WIRE)
             ? Math.max(power, neighbour.getValue(RedStoneWireBlock.POWER))
             : power;
     }

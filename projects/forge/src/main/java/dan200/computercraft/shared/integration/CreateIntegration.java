@@ -6,6 +6,7 @@ package dan200.computercraft.shared.integration;
 
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.contraption.BlockMovementChecks.CheckResult;
+import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.peripheral.modem.wired.CableBlock;
 import dan200.computercraft.shared.peripheral.modem.wireless.WirelessModemBlock;
 
@@ -24,7 +25,7 @@ public final class CreateIntegration {
             var block = state.getBlock();
             if (block instanceof WirelessModemBlock) {
                 return CheckResult.of(state.getValue(WirelessModemBlock.FACING) == direction);
-            } else if (block instanceof CableBlock) {
+            } else if (state.is(ModRegistry.Blocks.CABLE.get())) {
                 return CheckResult.of(state.getValue(CableBlock.MODEM).getFacing() == direction);
             } else {
                 return CheckResult.PASS;

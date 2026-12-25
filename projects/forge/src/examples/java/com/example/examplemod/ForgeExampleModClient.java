@@ -10,7 +10,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * The client-side entry point for the Forge version of our example mod.
  */
 @EventBusSubscriber(modid = ExampleMod.MOD_ID, value = Dist.CLIENT)
-public class ForgeExampleModClient {
+public final class ForgeExampleModClient {
+    private ForgeExampleModClient() {
+    }
+
     // @start region=turtle_modellers
     @SubscribeEvent
     public static void onRegisterTurtleModellers(RegisterTurtleModellersEvent event) {

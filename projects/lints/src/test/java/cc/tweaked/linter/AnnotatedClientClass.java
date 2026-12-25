@@ -8,6 +8,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
+@SuppressWarnings("PrivateConstructorForUtilityClass")
 public class AnnotatedClientClass {
     public static void doSomething() {
     }
