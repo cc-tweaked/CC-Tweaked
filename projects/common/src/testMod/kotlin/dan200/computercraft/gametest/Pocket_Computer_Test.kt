@@ -29,6 +29,7 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.assertNotNull
 import java.util.*
 import kotlin.random.Random
@@ -130,6 +131,37 @@ class Pocket_Computer_Test {
 
             val term = pocketComputer.terminal!!
             assertEquals("Updated text :)", term.getLine(0).toString().trim(), "Terminal contents is synced")
+        }
+    }
+
+    /**
+     * Checks pocket computer terminal state is synced to the client when the computer is held in the player's hand.
+     */
+    @ClientGameTest(template = Structures.DEFAULT)
+    fun Sync_state_in_hand(context: GameTestHelper) = context.sequence {
+        // We use a unique label for each test run as computers from previous runs may not have been disposed yet.
+        val unique = java.lang.Long.toHexString(Random.nextLong())
+
+        // Give the player a pocket computer, and ensure it is in their main hand.
+        thenExecute {
+            context.positionAt(BlockPos(2, 2, 2))
+            context.givePocketComputer(unique)
+        }
+        thenIdle(2)
+        thenOnClient {
+            val held = minecraft.player!!.mainHandItem
+            assertTrue(held.item is PocketComputerItem, "Pocket computer should be in the main hand")
+        }
+        // Write some text to the computer while it is in hand.
+        thenOnComputer(unique) { getApi<TermAPI>().write(Coerced("In hand")) }
+        // And ensure the terminal is synced to the client.
+        thenIdle(4)
+        thenOnClient {
+            val pocketComputer = ClientPocketComputers.get(minecraft.player!!.mainHandItem)!!
+            assertEquals(ComputerState.ON, pocketComputer.state)
+
+            val term = pocketComputer.terminal!!
+            assertEquals("In hand", term.getLine(0).toString().trim(), "Terminal contents is synced to held computer")
         }
     }
 
