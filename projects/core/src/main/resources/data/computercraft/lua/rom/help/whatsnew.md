@@ -1,8 +1,6 @@
-New features in CC: Tweaked 1.120.2
+New features in CC: Tweaked 1.123.1
 
-Several bug fixes:
-* Fix shell crashing if `read()` doesn't yield.
-* Fix pocket/printout lecterns not rendering when at the very bottom of the screen.
-* Several documentation fixes. (tomodachi94)
+One bug:
+* Fix pocket computer terminal not syncing to players.
 
 Type "help changelog" to see the full version history.

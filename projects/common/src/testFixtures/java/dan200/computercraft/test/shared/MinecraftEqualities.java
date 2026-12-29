@@ -12,7 +12,7 @@ import org.hamcrest.Description;
 /**
  * {@link StructuralEquality} implementations for Minecraft types.
  */
-public class MinecraftEqualities {
+public final class MinecraftEqualities {
     public static final StructuralEquality<ItemStack> itemStack = new StructuralEquality<>() {
         @Override
         public boolean equals(ItemStack left, ItemStack right) {
@@ -36,4 +36,7 @@ public class MinecraftEqualities {
             description.appendValue(object.toJson());
         }
     };
+
+    private MinecraftEqualities() {
+    }
 }

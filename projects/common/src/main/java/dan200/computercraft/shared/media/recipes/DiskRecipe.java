@@ -38,7 +38,7 @@ public class DiskRecipe extends CustomRecipe {
             var stack = inv.getItem(i);
 
             if (!stack.isEmpty()) {
-                if (stack.getItem() == Items.PAPER) {
+                if (stack.is(Items.PAPER)) {
                     if (paperFound) return false;
                     paperFound = true;
                 } else if (redstone.test(stack)) {
@@ -62,7 +62,7 @@ public class DiskRecipe extends CustomRecipe {
 
             if (stack.isEmpty()) continue;
 
-            if (stack.getItem() != Items.PAPER && !redstone.test(stack)) {
+            if (!stack.is(Items.PAPER) && !redstone.test(stack)) {
                 var dye = ColourUtils.getStackColour(stack);
                 if (dye != null) tracker.addColour(dye);
             }

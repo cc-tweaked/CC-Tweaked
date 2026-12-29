@@ -37,6 +37,9 @@ import org.jspecify.annotations.Nullable;
 public final class ComputerCraftAPI {
     public static final String MOD_ID = "computercraft";
 
+    private ComputerCraftAPI() {
+    }
+
     public static String getInstalledVersion() {
         return getInstance().getInstalledVersion();
     }

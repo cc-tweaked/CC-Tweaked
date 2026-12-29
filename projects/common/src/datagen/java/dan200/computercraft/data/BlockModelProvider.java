@@ -37,7 +37,7 @@ import java.util.function.Function;
 import static net.minecraft.data.models.model.ModelLocationUtils.getModelLocation;
 import static net.minecraft.data.models.model.TextureMapping.getBlockTexture;
 
-class BlockModelProvider {
+final class BlockModelProvider {
     private static final TextureSlot CURSOR = TextureSlot.create("cursor");
     private static final TextureSlot LEFT = TextureSlot.create("left");
     private static final TextureSlot RIGHT = TextureSlot.create("right");
@@ -74,6 +74,9 @@ class BlockModelProvider {
         Optional.of("_left"),
         TextureSlot.TEXTURE
     );
+
+    private BlockModelProvider() {
+    }
 
     public static void addBlockModels(BlockModelGenerators generators) {
         registerComputer(generators, ModRegistry.Blocks.COMPUTER_NORMAL.get());

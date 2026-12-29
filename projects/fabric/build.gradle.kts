@@ -161,7 +161,7 @@ loom {
     runs {
         configureEach {
             generateRunConfig = true
-            preferGradleTask = false
+            preferGradleTask = true
             ideConfigFolder = "Fabric"
         }
 

@@ -25,6 +25,9 @@ import java.util.List;
  * {@link Arbitrary} implementations for Minecraft types.
  */
 public final class MinecraftArbitraries {
+    private MinecraftArbitraries() {
+    }
+
     public static <T> Arbitrary<T> ofRegistry(RegistryWrappers.RegistryWrapper<T> registry) {
         return Arbitraries.of(registry.stream().toList());
     }

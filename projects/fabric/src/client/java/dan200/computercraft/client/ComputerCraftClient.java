@@ -36,7 +36,10 @@ import java.util.Objects;
 
 import static dan200.computercraft.core.util.Nullability.assertNonNull;
 
-public class ComputerCraftClient {
+public final class ComputerCraftClient {
+    private ComputerCraftClient() {
+    }
+
     public static void init() {
         var clientNetwork = Services.load(ClientNetworkContext.class);
         for (var type : NetworkMessages.getClientbound()) {

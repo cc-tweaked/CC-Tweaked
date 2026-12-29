@@ -42,7 +42,7 @@ public class TurtleCompareCommand implements TurtleCommand {
                     var drops = Block.getDrops(lookAtState, (ServerLevel) world, newPosition, world.getBlockEntity(newPosition));
                     if (!drops.isEmpty()) {
                         for (var drop : drops) {
-                            if (drop.getItem() == lookAtBlock.asItem()) {
+                            if (drop.is(lookAtBlock.asItem())) {
                                 lookAtStack = drop;
                                 break;
                             }
@@ -58,7 +58,7 @@ public class TurtleCompareCommand implements TurtleCommand {
         }
 
         // Compare them
-        return selectedStack.getItem() == lookAtStack.getItem()
+        return ItemStack.isSameItem(selectedStack, lookAtStack)
             ? TurtleCommandResult.success()
             : TurtleCommandResult.failure();
     }

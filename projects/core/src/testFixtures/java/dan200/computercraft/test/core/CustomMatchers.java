@@ -15,7 +15,10 @@ import java.util.function.Function;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.is;
 
-public class CustomMatchers {
+public final class CustomMatchers {
+    private CustomMatchers() {
+    }
+
     /**
      * Assert two lists are equal according to some matcher.
      * <p>

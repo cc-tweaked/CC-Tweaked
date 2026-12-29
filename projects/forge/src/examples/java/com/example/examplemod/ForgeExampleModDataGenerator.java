@@ -11,7 +11,10 @@ import net.minecraftforge.fml.common.Mod;
  * @see ExampleModDataGenerators The main implementation
  */
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD)
-public class ForgeExampleModDataGenerator {
+public final class ForgeExampleModDataGenerator {
+    private ForgeExampleModDataGenerator() {
+    }
+
     @SubscribeEvent
     public static void gather(GatherDataEvent event) {
         ExampleModDataGenerators.run(event.getGenerator().getVanillaPack(true));

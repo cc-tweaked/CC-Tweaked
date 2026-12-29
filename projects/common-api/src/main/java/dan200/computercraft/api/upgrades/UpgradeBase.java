@@ -122,6 +122,7 @@ public interface UpgradeBase {
      *              {@link #getCraftingItem()}.
      * @return If this stack may be used to equip this upgrade.
      */
+    @SuppressWarnings("LessReferenceEquality") // Intentional short-circuiting.
     default boolean isItemSuitable(ItemStack stack) {
         var crafting = getCraftingItem();
 

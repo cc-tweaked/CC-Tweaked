@@ -11,7 +11,7 @@ import dan200.computercraft.api.turtle.ITurtleAccess;
 /**
  * The {@link ComputerComponent}s provided by ComputerCraft.
  */
-public class ComputerComponents {
+public final class ComputerComponents {
     /**
      * The {@link ITurtleAccess} associated with a turtle.
      */
@@ -26,4 +26,7 @@ public class ComputerComponents {
      * This component is only present on "command computers", and other computers with admin capabilities.
      */
     public static final ComputerComponent<AdminComputer> ADMIN_COMPUTER = ComputerComponent.create(ComputerCraftAPI.MOD_ID, "admin_computer");
+
+    private ComputerComponents() {
+    }
 }

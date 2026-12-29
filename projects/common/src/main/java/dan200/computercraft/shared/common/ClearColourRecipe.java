@@ -36,7 +36,7 @@ public final class ClearColourRecipe extends CustomRecipe {
                 if (hasColourable) return false;
                 if (colourable.getColour(stack) == -1) return false;
                 hasColourable = true;
-            } else if (stack.getItem() == Items.WET_SPONGE) {
+            } else if (stack.is(Items.WET_SPONGE)) {
                 if (hasSponge) return false;
                 hasSponge = true;
             } else {
@@ -67,7 +67,7 @@ public final class ClearColourRecipe extends CustomRecipe {
     public NonNullList<ItemStack> getRemainingItems(CraftingContainer container) {
         var remaining = NonNullList.withSize(container.getContainerSize(), ItemStack.EMPTY);
         for (var i = 0; i < remaining.size(); i++) {
-            if (container.getItem(i).getItem() == Items.WET_SPONGE) remaining.set(i, new ItemStack(Items.WET_SPONGE));
+            if (container.getItem(i).is(Items.WET_SPONGE)) remaining.set(i, new ItemStack(Items.WET_SPONGE));
         }
         return remaining;
     }

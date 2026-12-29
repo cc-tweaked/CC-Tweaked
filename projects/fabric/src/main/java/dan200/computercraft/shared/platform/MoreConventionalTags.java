@@ -15,9 +15,12 @@ import net.minecraft.world.item.Item;
  * <p>
  * Try to keep these consistent with <a href="https://fabricmc.net/wiki/tutorial:tags">the wiki page</a>.
  */
-public class MoreConventionalTags {
+public final class MoreConventionalTags {
     public static final TagKey<Item> SKULLS = item("skulls");
     public static final TagKey<Item> WOODEN_CHESTS = item("wooden_chests");
+
+    private MoreConventionalTags() {
+    }
 
     private static TagKey<Item> item(String name) {
         return TagKey.create(Registries.ITEM, new ResourceLocation("c", name));

@@ -4,6 +4,7 @@
 
 package dan200.computercraft.shared.pocket.items;
 
+import dan200.computercraft.annotations.FabricOverride;
 import dan200.computercraft.annotations.ForgeOverride;
 import dan200.computercraft.api.ComputerCraftAPI;
 import dan200.computercraft.api.pocket.IPocketUpgrade;
@@ -88,6 +89,20 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
     }
 
     /**
+     * Tick a pocket computer, creating a {@link PocketBrain} if needed and keeping the computer alive.
+     *
+     * @param stack  The current pocket computer stack.
+     * @param holder The entity holding the pocket item.
+     * @return The current pocket brain.
+     */
+    public PocketBrain tickAndKeepAlive(ItemStack stack, PocketHolder holder) {
+        var brain = getOrCreateBrain(holder, stack);
+        brain.computer().keepAlive();
+        tick(stack, holder, brain);
+        return brain;
+    }
+
+    /**
      * Copy properties from the brain back to the item stack.
      *
      * @param stack The current pocket computer stack.
@@ -135,10 +150,7 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
         if (slot < 0) return;
 
         // If we're in the inventory, create a computer and keep it alive.
-        var holder = new PocketHolder.PlayerHolder(player, slot);
-        var brain = getOrCreateBrain(holder, stack);
-        brain.computer().keepAlive();
-        tick(stack, holder, brain);
+        tickAndKeepAlive(stack, new PocketHolder.PlayerSlotHolder(player, slot));
     }
 
     @ForgeOverride
@@ -164,7 +176,7 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
     public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
         var stack = player.getItemInHand(hand);
         if (!world.isClientSide) {
-            var holder = new PocketHolder.PlayerHolder((ServerPlayer) player, InventoryUtil.getHandSlot(player, hand));
+            var holder = new PocketHolder.PlayerSlotHolder((ServerPlayer) player, InventoryUtil.getHandSlot(player, hand));
             var brain = getOrCreateBrain(holder, stack);
             var computer = brain.computer();
             computer.turnOn();
@@ -229,6 +241,20 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
         return ComputerCraftAPI.MOD_ID;
     }
 
+    @ForgeOverride
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged
+            || !ItemStack.isSameItem(oldStack, newStack)
+            || oldStack.getCount() != newStack.getCount()
+            || getComputerID(oldStack) != getComputerID(newStack);
+
+    }
+
+    @FabricOverride
+    public boolean allowNbtUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+        return shouldCauseReequipAnimation(oldStack, newStack, false);
+    }
+
     /**
      * Get (or create) the pocket brain and turn it on, ready for the player to interact with.
      *
@@ -264,6 +290,10 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
         tag.putInt(NBT_SESSION, registry.getSessionID());
         tag.putUUID(NBT_INSTANCE, computer.register());
 
+        // Create peripherals and mark the computer as on *after* writing our instance ID to the stack. This ensures the
+        // holder is actually valid.
+        assert holder.isValid(computer);
+        brain.invalidatePeripheral();
         if (isMarkedOn(stack)) computer.turnOn();
 
         updateItem(stack, brain);
@@ -317,9 +347,14 @@ public class PocketComputerItem extends Item implements IComputerItem, IColoured
         // Normally we treat the computer instance as the source of truth, and copy the computer's state back to the
         // item. However, if we've just crafted the computer with an upgrade, we should sync the other way, and update
         // the computer.
+        // Our previous holder will no longer be valid (as the item is now in the crafting slot), so we swap out to a
+        // new temporary holder, and then invalidate it afterwards.
         var brain = computer.getBrain();
-        brain.setUpgrade(getUpgradeWithData(stack));
+        var holder = PocketHolder.CraftingHolder.atCurrentPosition(brain, stack);
+        brain.updateHolder(holder);
+        brain.setUpgradeDirect(getUpgradeWithData(stack));
         brain.setColour(getColour(stack));
+        holder.invalidate();
     }
 
     // IComputerItem implementation

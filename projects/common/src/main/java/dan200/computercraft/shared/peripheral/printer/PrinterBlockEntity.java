@@ -4,6 +4,7 @@
 
 package dan200.computercraft.shared.peripheral.printer;
 
+import dan200.computercraft.api.ComputerCraftTags;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.shared.ModRegistry;
 import dan200.computercraft.shared.common.AbstractContainerBlockEntity;
@@ -180,7 +181,7 @@ public final class PrinterBlockEntity extends AbstractContainerBlockEntity imple
             page.setTextColour(dye.getId());
 
             page.clear();
-            if (paperStack.getItem() instanceof PrintoutItem) {
+            if (paperStack.is(ComputerCraftTags.Items.PRINTOUTS)) {
                 pageTitle = PrintoutItem.getTitle(paperStack);
                 var text = PrintoutItem.getText(paperStack);
                 var textColour = PrintoutItem.getColours(paperStack);

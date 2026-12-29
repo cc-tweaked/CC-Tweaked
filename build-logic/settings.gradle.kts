@@ -37,3 +37,5 @@ dependencyResolutionManagement {
 rootProject.name = "build-logic"
 
 include("base")
+include("node")
+include("teavm")

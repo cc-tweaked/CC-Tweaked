@@ -85,7 +85,7 @@ public class PrintoutMenu extends AbstractContainerMenu {
         };
         return new PrintoutMenu(
             containerId, player.getInventory(), slot,
-            p -> player.getItemInHand(hand).getItem() == currentItem, new SimpleContainerData(DATA_SIZE)
+            p -> player.getItemInHand(hand).is(currentItem), new SimpleContainerData(DATA_SIZE)
         );
     }
 

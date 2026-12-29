@@ -12,6 +12,7 @@ public class TestForbiddenAPI {
     private final CompilationTestHelper compilationHelper = CompilationTestHelper.newInstance(ForbiddenAPI.class, getClass());
 
     @Test
+    @SuppressWarnings("MisformattedTestData") // Ignore unused import in example
     public void testForbiddenImport() {
         compilationHelper
             .addSourceLines(
@@ -28,6 +29,7 @@ public class TestForbiddenAPI {
     }
 
     @Test
+    @SuppressWarnings("MisformattedTestData") // Ignore unused import in example
     public void testForbiddenImportSuggestion() {
         compilationHelper
             .addSourceLines(

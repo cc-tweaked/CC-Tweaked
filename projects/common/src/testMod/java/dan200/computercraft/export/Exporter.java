@@ -37,8 +37,11 @@ import java.util.stream.Collectors;
 /**
  * Provides a {@literal /ccexport <path>} command which exports icons and recipes for all ComputerCraft items.
  */
-public class Exporter {
+public final class Exporter {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private Exporter() {
+    }
 
     public static <S> void register(CommandDispatcher<S> dispatcher) {
         dispatcher.register(

@@ -14,7 +14,7 @@ import net.minecraft.nbt.TagParser;
 /**
  * Additional codecs for working with recipes.
  */
-public class MoreCodecs {
+public final class MoreCodecs {
     /**
      * A codec for {@link CompoundTag}s, which either accepts a NBT-string or a JSON object.
      */
@@ -22,6 +22,9 @@ public class MoreCodecs {
         either -> either.map(MoreCodecs::parseTag, DataResult::success),
         nbtCompound -> DataResult.success(Either.left(nbtCompound.getAsString()))
     );
+
+    private MoreCodecs() {
+    }
 
     private static DataResult<CompoundTag> parseTag(String contents) {
         try {

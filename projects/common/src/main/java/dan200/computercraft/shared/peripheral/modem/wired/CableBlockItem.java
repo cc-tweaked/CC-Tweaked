@@ -66,7 +66,7 @@ public abstract class CableBlockItem extends BlockItem {
             var existingState = world.getBlockState(pos);
 
             // Try to add a modem to a cable
-            if (existingState.getBlock() == ModRegistry.Blocks.CABLE.get() && existingState.getValue(MODEM) == CableModemVariant.None) {
+            if (existingState.is(ModRegistry.Blocks.CABLE.get()) && existingState.getValue(MODEM) == CableModemVariant.None) {
                 var side = context.getClickedFace().getOpposite();
                 var newState = existingState
                     .setValue(MODEM, CableModemVariant.from(side))
@@ -97,7 +97,7 @@ public abstract class CableBlockItem extends BlockItem {
             // Try to add a cable to a modem inside the block we're clicking on.
             var insidePos = pos.relative(context.getClickedFace().getOpposite());
             var insideState = world.getBlockState(insidePos);
-            if (insideState.getBlock() == ModRegistry.Blocks.CABLE.get() && !insideState.getValue(CableBlock.CABLE)
+            if (insideState.is(ModRegistry.Blocks.CABLE.get()) && !insideState.getValue(CableBlock.CABLE)
                 && placeAtCorrected(world, insidePos, insideState.setValue(CableBlock.CABLE, true))) {
                 stack.shrink(1);
                 return InteractionResult.sidedSuccess(world.isClientSide);
@@ -105,7 +105,7 @@ public abstract class CableBlockItem extends BlockItem {
 
             // Try to add a cable to a modem adjacent to this block
             var existingState = world.getBlockState(pos);
-            if (existingState.getBlock() == ModRegistry.Blocks.CABLE.get() && !existingState.getValue(CableBlock.CABLE)
+            if (existingState.is(ModRegistry.Blocks.CABLE.get()) && !existingState.getValue(CableBlock.CABLE)
                 && placeAtCorrected(world, pos, existingState.setValue(CableBlock.CABLE, true))) {
                 stack.shrink(1);
                 return InteractionResult.sidedSuccess(world.isClientSide);

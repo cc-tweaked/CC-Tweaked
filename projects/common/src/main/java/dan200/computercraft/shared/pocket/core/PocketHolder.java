@@ -13,6 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -41,12 +42,22 @@ public sealed interface PocketHolder {
     BlockPos blockPos();
 
     /**
+     * Get the current pocket computer stack.
+     *
+     * @param computer The owning computer.
+     * @return The found stack. This is empty if no valid stack is found.
+     */
+    ItemStack getStack(ServerComputer computer);
+
+    /**
      * Determine if this holder is still valid for a particular computer.
      *
      * @param computer The current computer.
      * @return Whether this holder is valid.
      */
-    boolean isValid(ServerComputer computer);
+    default boolean isValid(ServerComputer computer) {
+        return !getStack(computer).isEmpty();
+    }
 
     /**
      * Mark the pocket computer item as having changed.
@@ -63,9 +74,20 @@ public sealed interface PocketHolder {
     }
 
     /**
+     * Ensure this {@link ItemStack} holds a particular {@link ServerComputer}, returning the empty stack if not.
+     *
+     * @param computer The owning computer.
+     * @param stack    The stack to check.
+     * @return The stack, or {@link ItemStack#EMPTY} if it does not match.
+     */
+    static ItemStack ensureServerComputer(ServerComputer computer, ItemStack stack) {
+        return PocketComputerItem.isServerComputer(computer, stack) ? stack : ItemStack.EMPTY;
+    }
+
+    /**
      * An {@link Entity} holding a pocket computer.
      */
-    sealed interface EntityHolder extends PocketHolder {
+    sealed interface EntityHolder extends PocketHolder permits PlayerHolder, ItemEntityHolder {
         /**
          * Get the entity holding this pocket computer.
          *
@@ -90,15 +112,25 @@ public sealed interface PocketHolder {
     }
 
     /**
+     * A {@link ServerPlayer} holding a pocket computer.
+     * <p>
+     * This is non-sealed to allow our Curios/Trinkets integration to implement it.
+     */
+    non-sealed interface PlayerHolder extends EntityHolder {
+        @Override
+        ServerPlayer entity();
+    }
+
+    /**
      * A pocket computer in a player's slot.
      *
      * @param entity The current player.
      * @param slot   The slot the pocket computer is in.
      */
-    record PlayerHolder(ServerPlayer entity, int slot) implements EntityHolder {
+    record PlayerSlotHolder(ServerPlayer entity, int slot) implements PlayerHolder {
         @Override
-        public boolean isValid(ServerComputer computer) {
-            return entity().isAlive() && PocketComputerItem.isServerComputer(computer, entity().getInventory().getItem(this.slot()));
+        public ItemStack getStack(ServerComputer computer) {
+            return entity().isAlive() ? ensureServerComputer(computer, entity().getInventory().getItem(slot())) : ItemStack.EMPTY;
         }
 
         @Override
@@ -114,8 +146,8 @@ public sealed interface PocketHolder {
      */
     record ItemEntityHolder(ItemEntity entity) implements EntityHolder {
         @Override
-        public boolean isValid(ServerComputer computer) {
-            return entity().isAlive() && PocketComputerItem.isServerComputer(computer, this.entity().getItem());
+        public ItemStack getStack(ServerComputer computer) {
+            return entity().isAlive() ? ensureServerComputer(computer, entity().getItem()) : ItemStack.EMPTY;
         }
 
         @Override
@@ -146,8 +178,8 @@ public sealed interface PocketHolder {
         }
 
         @Override
-        public boolean isValid(ServerComputer computer) {
-            return !lectern().isRemoved() && PocketComputerItem.isServerComputer(computer, lectern.getItem());
+        public ItemStack getStack(ServerComputer computer) {
+            return lectern.isRemoved() ? ItemStack.EMPTY : ensureServerComputer(computer, lectern.getItem());
         }
 
         @Override
@@ -158,6 +190,56 @@ public sealed interface PocketHolder {
         @Override
         public boolean isTerminalAlwaysVisible() {
             return true;
+        }
+    }
+
+    /**
+     * A temporary {@link PocketHolder} that is used when crafting an item. This should be
+     * {@linkplain #invalidate() invalidated} after use, as the reference to the stack is no longer valid.
+     */
+    final class CraftingHolder implements PocketHolder {
+        private final ServerLevel level;
+        private final Vec3 pos;
+        private final BlockPos blockPos;
+        private ItemStack stack;
+
+        private CraftingHolder(ServerLevel level, Vec3 pos, BlockPos blockPos, ItemStack stack) {
+            this.level = level;
+            this.pos = pos;
+            this.blockPos = blockPos;
+            this.stack = stack;
+        }
+
+        public static CraftingHolder atCurrentPosition(PocketBrain brain, ItemStack stack) {
+            return new CraftingHolder(brain.getLevel(), brain.getPosition(), brain.computer().getPosition(), stack);
+        }
+
+        @Override
+        public ServerLevel level() {
+            return level;
+        }
+
+        @Override
+        public Vec3 pos() {
+            return pos;
+        }
+
+        @Override
+        public BlockPos blockPos() {
+            return blockPos;
+        }
+
+        @Override
+        public ItemStack getStack(ServerComputer computer) {
+            return ensureServerComputer(computer, stack);
+        }
+
+        public void invalidate() {
+            stack = ItemStack.EMPTY;
+        }
+
+        @Override
+        public void setChanged() {
         }
     }
 }

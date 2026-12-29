@@ -11,8 +11,11 @@ import java.util.function.BooleanSupplier;
 /**
  * Utilities for working with concurrent systems.
  */
-public class ConcurrentHelpers {
+public final class ConcurrentHelpers {
     private static final long DELAY = TimeUnit.MILLISECONDS.toNanos(2);
+
+    private ConcurrentHelpers() {
+    }
 
     /**
      * Wait until a condition is true, checking the condition every 2ms.

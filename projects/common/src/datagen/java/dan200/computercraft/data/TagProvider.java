@@ -25,7 +25,10 @@ import net.minecraft.world.level.block.Blocks;
  * We cannot trivially extend {@link TagsProvider}, as Forge requires an {@code ExistingFileHelper} as a constructor
  * argument. Instead, we write our tags to the wrapper interface {@link TagConsumer}.
  */
-class TagProvider {
+final class TagProvider {
+    private TagProvider() {
+    }
+
     public static void blockTags(TagConsumer<Block> tags) {
         tags.tag(ComputerCraftTags.Blocks.COMPUTER).add(
             ModRegistry.Blocks.COMPUTER_NORMAL.get(),
@@ -100,6 +103,7 @@ class TagProvider {
         tags.copy(ComputerCraftTags.Blocks.MONITOR, ComputerCraftTags.Items.MONITOR);
         tags.tag(ComputerCraftTags.Items.DISKS).add(ModRegistry.Items.DISK.get(), ModRegistry.Items.TREASURE_DISK.get());
         tags.tag(ComputerCraftTags.Items.POCKET_COMPUTERS).add(ModRegistry.Items.POCKET_COMPUTER_NORMAL.get(), ModRegistry.Items.POCKET_COMPUTER_ADVANCED.get());
+        tags.tag(ComputerCraftTags.Items.PRINTOUTS).add(ModRegistry.Items.PRINTED_PAGE.get(), ModRegistry.Items.PRINTED_PAGES.get(), ModRegistry.Items.PRINTED_BOOK.get());
 
         tags.tag(ItemTags.PIGLIN_LOVED).add(
             ModRegistry.Items.COMPUTER_ADVANCED.get(), ModRegistry.Items.TURTLE_ADVANCED.get(),

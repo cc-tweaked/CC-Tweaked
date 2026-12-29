@@ -9,6 +9,7 @@ import typescript from "@rollup/plugin-typescript";
 import url from "@rollup/plugin-url";
 import { minify as minifyJavascript } from "@swc/core";
 import { transform as transformCss } from "lightningcss";
+import { defineConfig } from "rollup";
 
 const inputDir = "src/frontend";
 
@@ -18,13 +19,12 @@ const inputDir = "src/frontend";
  * @param {string} filename The input file name.
  * @param {string} input The input code.
  * @param {boolean} minify Whether to minify the css.
- * @returns {string} The ESM module, containing the list of exports.
+ * @returns {{js: string, css: string }} The ESM module, containing the list of exports.
  */
 const compileCss = (filename, input, minify) => {
     const { code, exports } = transformCss({
         filename,
         cssModules: filename.endsWith(".module.css"),
-        pattern: "[local]-[hash]",
         code: Buffer.from(input),
         minify,
     });
@@ -57,9 +57,10 @@ const compileCss = (filename, input, minify) => {
  *  - Resolving our TeaVM compiled classes and resources files.
  *
  * @param {boolean} minify Whether to minify our sources.
- * @returns {@type import("rollup").Plugin} Our plugin.
+ * @returns {import("rollup").Plugin} Our plugin.
  */
 const ccTweaked = minify => {
+    /** @type {string[]} */
     let cssChunks = [];
     return {
         name: "cc-tweaked",
@@ -88,7 +89,6 @@ const ccTweaked = minify => {
             }
         },
 
-        /** @type {import("rollup").ResolveIdHook} */
         async resolveId(source) {
             if (source.startsWith("cct/")) return path.resolve("build/teaVM/" + source.substring(4));
             return null;
@@ -104,8 +104,7 @@ const ccTweaked = minify => {
     }
 };
 
-/** @type import("rollup").RollupOptionsFunction */
-export default args => ({
+export default defineConfig(args => ({
     input: [`${inputDir}/index.tsx`],
     output: {
         // Also defined in build.gradle.kts
@@ -132,4 +131,4 @@ export default args => ({
 
         ccTweaked(!args.configDebug),
     ],
-});
+}));

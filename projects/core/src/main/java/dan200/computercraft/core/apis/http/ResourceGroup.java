@@ -58,7 +58,7 @@ public final class ResourceGroup<T extends Resource<T, ?>> {
     public ResourceGroup(IntSupplier limit, int pendingLimit) {
         this.limit = limit;
         this.pendingLimit = pendingLimit;
-        this.pending = pendingLimit >= 0 ? new ArrayDeque<>() : null;
+        this.pending = pendingLimit > 0 ? new ArrayDeque<>() : null;
     }
 
     /**
@@ -106,12 +106,11 @@ public final class ResourceGroup<T extends Resource<T, ?>> {
             if (!active) return false;
             var limit = this.limit.getAsInt();
             if (limit <= 0 || resources.size() < limit) {
-                resource.start();
-                resources.add(resource);
+                addResource(resource);
                 return true;
             }
 
-            if (pending != null && pending.size() <= pendingLimit) {
+            if (pending != null && pending.size() < pendingLimit) {
                 pending.add(resource);
                 return true;
             }
@@ -120,6 +119,12 @@ public final class ResourceGroup<T extends Resource<T, ?>> {
         } finally {
             lock.unlock();
         }
+    }
+
+    @GuardedBy("lock")
+    private void addResource(T resource) {
+        resource.start();
+        resources.add(resource);
     }
 
     void release(T resource) {
@@ -132,7 +137,7 @@ public final class ResourceGroup<T extends Resource<T, ?>> {
             var limit = this.limit.getAsInt();
             if (limit <= 0 || resources.size() < limit) {
                 var next = pending.poll();
-                if (next != null) resources.add(next);
+                if (next != null) addResource(next);
             }
         } finally {
             lock.unlock();

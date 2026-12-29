@@ -16,8 +16,11 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Maps speakers source IDs to a {@link SpeakerInstance}.
  */
-public class SpeakerManager {
+public final class SpeakerManager {
     private static final Map<UUID, SpeakerInstance> sounds = new ConcurrentHashMap<>();
+
+    private SpeakerManager() {
+    }
 
     public static void onPlayStreaming(SoundEngine engine, Channel channel, AudioStream stream) {
         if (!(stream instanceof DfpwmStream dfpwmStream)) return;

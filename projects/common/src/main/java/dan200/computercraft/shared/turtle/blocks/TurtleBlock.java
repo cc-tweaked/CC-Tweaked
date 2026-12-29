@@ -166,7 +166,7 @@ public class TurtleBlock extends AbstractComputerBlock<TurtleBlockEntity> implem
     @Deprecated
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         var currentItem = player.getItemInHand(hand);
-        if (currentItem.getItem() == Items.NAME_TAG && currentItem.hasCustomHoverName() && level.getBlockEntity(pos) instanceof AbstractComputerBlockEntity computer) {
+        if (currentItem.is(Items.NAME_TAG) && currentItem.hasCustomHoverName() && level.getBlockEntity(pos) instanceof AbstractComputerBlockEntity computer) {
             // Label to rename computer
             if (!level.isClientSide) {
                 computer.setLabel(currentItem.getHoverName().getString());

@@ -25,12 +25,14 @@ public final class RecordMedia implements IMedia {
     }
 
     @Override
+    @SuppressWarnings("ItemInstanceOf")
     public @Nullable String getAudioTitle(ItemStack stack) {
         var item = stack.getItem();
         return item instanceof RecordItem record ? record.getDisplayName().getString() : null;
     }
 
     @Override
+    @SuppressWarnings("ItemInstanceOf")
     public @Nullable SoundEvent getAudio(ItemStack stack) {
         var item = stack.getItem();
         return item instanceof RecordItem record ? record.getSound() : null;

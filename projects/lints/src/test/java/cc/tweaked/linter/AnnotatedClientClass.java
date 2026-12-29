@@ -8,6 +8,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 @OnlyIn(Dist.CLIENT)
+@SuppressWarnings("PrivateConstructorForUtilityClass")
 public class AnnotatedClientClass {
     public static void doSomething() {
     }

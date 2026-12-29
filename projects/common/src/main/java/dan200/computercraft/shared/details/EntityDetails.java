@@ -16,7 +16,10 @@ import java.util.Map;
  *
  * @see VanillaDetailRegistries#ENTITY
  */
-public class EntityDetails {
+public final class EntityDetails {
+    private EntityDetails() {
+    }
+
     public static void fillBasic(Map<? super String, Object> data, Entity entity) {
         data.put("name", DetailHelpers.getId(RegistryWrappers.ENTITY_TYPES, entity.getType()));
     }

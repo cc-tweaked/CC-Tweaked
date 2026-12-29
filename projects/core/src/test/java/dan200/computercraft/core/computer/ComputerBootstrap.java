@@ -27,10 +27,13 @@ import java.util.function.Consumer;
 /**
  * Helper class to run a program on a computer.
  */
-public class ComputerBootstrap {
+public final class ComputerBootstrap {
     private static final Logger LOG = LoggerFactory.getLogger(ComputerBootstrap.class);
     private static final int TPS = 20;
     public static final int MAX_TIME = 10;
+
+    private ComputerBootstrap() {
+    }
 
     public static void run(@Language("lua") String program, Consumer<Computer> setup, int maxTimes) {
         var mount = new MemoryMount()

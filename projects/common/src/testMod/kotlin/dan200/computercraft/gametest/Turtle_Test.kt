@@ -33,6 +33,7 @@ import dan200.computercraft.test.shared.ItemStackMatcher.isStack
 import net.minecraft.core.BlockPos
 import net.minecraft.gametest.framework.GameTest
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.item.PrimedTnt
 import net.minecraft.world.item.BlockItem
@@ -873,6 +874,87 @@ class Turtle_Test {
         thenExecute {
             val turtle = helper.getBlockEntity(BlockPos(2, 2, 2), ModRegistry.BlockEntities.TURTLE_NORMAL.get())
             assertEquals(TurtleUpgrades.instance().get("minecraft:diamond_pickaxe"), turtle.getUpgrade(TurtleSide.LEFT))
+        }
+    }
+
+    /**
+     * `turtle.equipLeft` equips a stack with multiple items
+     *
+     * @see [#2533](https://github.com/cc-tweaked/CC-Tweaked/issues/2533)
+     */
+    @GameTest
+    fun Equip_upgrade_stack(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer {
+            turtle.equipLeft().await().assertArrayEquals(true)
+        }
+        thenExecute {
+            val turtlePos = BlockPos(2, 2, 2)
+            val turtle = helper.getBlockEntity(turtlePos, ModRegistry.BlockEntities.TURTLE_NORMAL.get())
+            assertEquals(TurtleUpgrades.instance().get("computercraft:speaker"), turtle.getUpgrade(TurtleSide.LEFT))
+            helper.assertContainerExactly(
+                turtlePos,
+                listOf(
+                    ItemStack(ModRegistry.Items.SPEAKER.get(), 63),
+                    ItemStack(ModRegistry.Items.WIRELESS_MODEM_NORMAL.get()),
+                ),
+            )
+        }
+    }
+
+    /**
+     * Test opening a modem updates the upgrade's data.
+     */
+    @GameTest
+    fun Modem_upgrade_data(helper: GameTestHelper) = helper.sequence {
+        val modem = TurtleUpgrades.instance().get("computercraft:wireless_modem_normal")!!
+        val modemItem = ItemStack(ModRegistry.Items.WIRELESS_MODEM_NORMAL.get())
+
+        thenExecuteAfter(1) {
+            val turtle = helper.getBlockEntity(BlockPos(2, 2, 2), ModRegistry.BlockEntities.TURTLE_NORMAL.get())
+            val access = turtle.access
+
+            // Check the modem starts off.
+            assertEquals(
+                UpgradeData.of(modem, modemItem, CompoundTag().also { it.putBoolean("active", false) }),
+                access.getUpgradeWithData(TurtleSide.LEFT),
+            )
+        }
+
+        thenOnComputer {
+            getApi<PeripheralAPI>().call(context, ObjectArguments("left", "open", 1))
+        }
+
+        thenExecuteAfter(1) {
+            val turtle = helper.getBlockEntity(BlockPos(2, 2, 2), ModRegistry.BlockEntities.TURTLE_NORMAL.get())
+            val access = turtle.access
+
+            // Check the upgrade's data now contains "on".
+            assertEquals(
+                UpgradeData.of(modem, modemItem, CompoundTag().also { it.putBoolean("active", true) }),
+                access.getUpgradeWithData(TurtleSide.LEFT),
+            )
+
+            // If we were to break the turtle, no data is preserved for modems.
+            val item = turtle.blockState.block.getCloneItemStack(turtle.level!!, turtle.blockPos, turtle.blockState)
+            val itemUpgrade = ModRegistry.Items.TURTLE_NORMAL.get().getUpgradeWithData(item, TurtleSide.LEFT)
+            assertEquals(
+                UpgradeData.of(modem, modemItem, CompoundTag()),
+                itemUpgrade,
+            )
+        }
+    }
+
+    /**
+     * Assert we can push and pull items from a shulker box.
+     */
+    @GameTest
+    fun Shulker_push_pull(helper: GameTestHelper) = helper.sequence {
+        thenOnComputer {
+            callPeripheral("left", "pullItems").assertArrayEquals(32)
+            callPeripheral("left", "list")
+                .assertArrayEquals(mapOf(1 to mapOf("name" to "minecraft:dirt", "count" to 32)))
+            callPeripheral("left", "pushItems", 1).assertArrayEquals(32)
+            callPeripheral("left", "list").assertArrayEquals(emptyMap<Any, Any>())
         }
     }
 
