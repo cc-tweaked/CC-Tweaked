@@ -51,7 +51,9 @@ public abstract class JsArchive extends DefaultTask {
 
     @TaskAction
     protected void run() throws IOException {
-        try (var out = Files.newBufferedWriter(getOutput().get().getAsFile().toPath())) {
+        var output = getOutput().get().getAsFile().toPath();
+        Files.createDirectories(output.getParent());
+        try (var out = Files.newBufferedWriter(output)) {
             out.write("export const version = ");
             writeJsonString(out, getVersion().get());
             out.write(";\n");
