@@ -40,20 +40,20 @@ dependencies {
 // Force us to use Java 25 for the main classes, so we can use the Classfile API.
 tasks.compileJava { options.release = CCTweakedJavaVersions.JDK_VERSION.asInt() }
 
-val bundleResources = tasks.register<cc.tweaked.gradle.JsArchive>("bundleResources") {
+val bundleResources = tasks.register<cc.tweaked.gradle.node.JsArchive>("bundleResources") {
     prefix = "data/computercraft/lua/"
     input.from(configurations.runtimeClasspath.map(ExternalProjectArtifacts::resources))
     output = layout.buildDirectory.file("teaVM/resources.js")
 }
 
-val compileTeaVMJs = tasks.register<cc.tweaked.gradle.CompileTeaVM>("compileTeaVMJs") {
+val compileTeaVMJs = tasks.register<cc.tweaked.gradle.teavm.CompileTeaVM>("compileTeaVMJs") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "cc.tweaked.web.Main"
     minify = !project.hasProperty("noMinify")
     output = layout.buildDirectory.file("teaVM/classes.js")
 }
 
-val compileTeaVMWasm = tasks.register<cc.tweaked.gradle.CompileTeaVM>("compileTeaVMWasm") {
+val compileTeaVMWasm = tasks.register<cc.tweaked.gradle.teavm.CompileTeaVM>("compileTeaVMWasm") {
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "cc.tweaked.web.Main"
     minify = !project.hasProperty("noMinify")
@@ -80,7 +80,7 @@ val extractWasmModule = tasks.register<Copy>("extractWasmModule") {
     into(layout.buildDirectory.dir("teaVM"))
 }
 
-val rollup = tasks.register<cc.tweaked.gradle.NpxExecToDir>("rollup") {
+val rollup = tasks.register<cc.tweaked.gradle.node.NpxExec>("rollup") {
     group = LifecycleBasePlugin.BUILD_GROUP
     description = "Bundles JS into rollup"
 
@@ -95,7 +95,7 @@ val rollup = tasks.register<cc.tweaked.gradle.NpxExecToDir>("rollup") {
     inputs.file("rollup.config.js").withPropertyName("Rollup config")
 
     // Output directory. Also defined in illuaminate.sexp and rollup.config.js
-    output = layout.buildDirectory.dir("rollup")
+    outputs.dir(layout.buildDirectory.dir("rollup"))
 
     args = listOf("rollup", "--config", "rollup.config.js") + if (minify) emptyList() else listOf("--configDebug")
 }
@@ -121,7 +121,7 @@ val illuaminateDocs = tasks.register<cc.tweaked.gradle.IlluaminateExecToDir>("il
     workingDir = rootProject.projectDir
 }
 
-val htmlTransform = tasks.register<cc.tweaked.gradle.NpxExecToDir>("htmlTransform") {
+val htmlTransform = tasks.register<cc.tweaked.gradle.node.NpxExec>("htmlTransform") {
     group = JavaBasePlugin.DOCUMENTATION_GROUP
     description = "Post-processes documentation to statically render some dynamic content."
 
@@ -134,7 +134,8 @@ val htmlTransform = tasks.register<cc.tweaked.gradle.NpxExecToDir>("htmlTransfor
     inputs.files(illuaminateDocs)
 
     // Output directory.
-    output = layout.buildDirectory.dir(name)
+    val output = layout.buildDirectory.dir(name)
+    outputs.dir(output)
 
     args(
         "tsx",
