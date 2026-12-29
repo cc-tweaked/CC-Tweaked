@@ -14,11 +14,11 @@ public interface ILuaContext {
      * complete. This should be used when you need to interact with the world in a thread-safe manner but do not care
      * about the result or you wish to run asynchronously.
      * <p>
-     * When the task has finished, it will enqueue a {@code task_completed} event, which takes the task id, a success
+     * When the task has finished, it will enqueue a {@code task_complete} event, which takes the task id, a success
      * value and the return values, or an error message if it failed.
      *
      * @param task The task to execute on the main thread.
-     * @return The "id" of the task. This will be the first argument to the {@code task_completed} event.
+     * @return The "id" of the task. This will be the first argument to the {@code task_complete} event.
      * @throws LuaException If the task could not be queued.
      * @see LuaFunction#mainThread() To run functions on the main thread and return their results synchronously.
      */
