@@ -1,3 +1,8 @@
+# New features in CC: Tweaked 1.123.1
+
+One bug:
+* Fix pocket computer terminal not syncing to players.
+
 # New features in CC: Tweaked 1.123.0
 
 * Pocket computers can now be placed in a Curios/Tinkets slot with the use of an external datapack.

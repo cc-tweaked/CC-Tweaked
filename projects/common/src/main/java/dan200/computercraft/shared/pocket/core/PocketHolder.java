@@ -89,7 +89,7 @@ public sealed interface PocketHolder {
     /**
      * An {@link Entity} holding a pocket computer.
      */
-    sealed interface EntityHolder extends PocketHolder {
+    sealed interface EntityHolder extends PocketHolder permits PlayerHolder, ItemEntityHolder {
         /**
          * Get the entity holding this pocket computer.
          *
@@ -129,7 +129,7 @@ public sealed interface PocketHolder {
      * @param entity The current player.
      * @param slot   The slot the pocket computer is in.
      */
-    record PlayerSlotHolder(ServerPlayer entity, int slot) implements EntityHolder {
+    record PlayerSlotHolder(ServerPlayer entity, int slot) implements PlayerHolder {
         @Override
         public ItemStack getStack(ServerComputer computer) {
             return entity().isAlive() ? ensureServerComputer(computer, entity().getInventory().getItem(slot())) : ItemStack.EMPTY;
