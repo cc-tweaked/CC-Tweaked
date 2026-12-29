@@ -89,7 +89,7 @@ public sealed interface PocketHolder {
     /**
      * An {@link Entity} holding a pocket computer.
      */
-    sealed interface EntityHolder extends PocketHolder permits PlayerHolder, ItemEntityHolder {
+    sealed interface EntityHolder extends PocketHolder permits PlayerHolder, LivingEntityHolder, ItemEntityHolder {
         /**
          * Get the entity holding this pocket computer.
          *
