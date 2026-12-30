@@ -34,6 +34,7 @@ local function check_request_options(options, body)
     check_key(options, "method", "string", true)
     check_key(options, "redirect", "boolean", true)
     check_key(options, "timeout", "number", true)
+    check_key(options, "streaming", "boolean", true)
 
     check_key(options, "method", "string", true)
     if options.method then
@@ -42,6 +43,10 @@ local function check_request_options(options, body)
         if method == "" or #method > 32 or method:find("[^A-Z_-]") then
             error("Invalid HTTP method", 3)
         end
+    end
+
+    if options.binary and options.streaming then
+        error("Cannot use binary mode with streaming", 3)
     end
 end
 
