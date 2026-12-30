@@ -149,7 +149,7 @@ final class HttpRequest extends Resource<HttpRequest, HttpRequest.State> {
         });
 
         if (streaming) {
-            var reader = new HttpStreamReader(new StreamReader(response.getBody().getReader()), address, binary);
+            var reader = new HttpStreamReader(new StreamReader(response.getBody().getReader()), address);
             var stream = new HttpResponseHandle(reader, response.getStatus(), response.getStatusText(), responseHeaders);
 
             if (response.getStatus() >= 200 && response.getStatus() < 400) {

@@ -44,6 +44,10 @@ local function check_request_options(options, body)
             error("Invalid HTTP method", 3)
         end
     end
+
+    if options.binary and options.streaming then
+        error("Cannot use binary mode with streaming", 3)
+    end
 end
 
 local function wrap_request(_url, ...)

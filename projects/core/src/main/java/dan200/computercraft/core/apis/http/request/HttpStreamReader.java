@@ -36,15 +36,12 @@ import java.util.Optional;
 public final class HttpStreamReader {
     private final HttpBodyStream stream;
     private final String address;
-    private final boolean binary;
 
     private boolean isClosed = false;
-    private final ByteBuffer single = ByteBuffer.allocate(1);
 
-    public HttpStreamReader(HttpBodyStream stream, String address, boolean binary) {
+    public HttpStreamReader(HttpBodyStream stream, String address) {
         this.stream = stream;
         this.address = address;
-        this.binary = binary;
     }
 
     private void checkOpen() throws LuaException {
@@ -100,18 +97,11 @@ public final class HttpStreamReader {
      * @throws LuaException When trying to read too many bytes.
      * @throws LuaException If the response has been closed.
      * @cc.treturn [1] nil If we are at the end of the response's body.
-     * @cc.treturn [2] number The value of the byte read. This is returned if the request is opened in binary mode
-     * and {@code count} is absent
-     * @cc.treturn [3] string The bytes read as a string. This is returned when the {@code count} is given.
+     * @cc.treturn [2] string The bytes read as a string. This is returned when the {@code count} is given.
      */
     @LuaFunction
     public MethodResult read(Optional<Integer> countArg, Optional<Boolean> blockingArg) throws LuaException {
         checkOpen();
-
-        if (binary && countArg.isEmpty()) {
-            // TODO: FIXME: This doesn't handle blocking and/or empty streams.
-            return new ContentSingleBytePoller().pollBody();
-        }
 
         int count = countArg.orElse(1);
         boolean blocking = blockingArg.orElse(true);
@@ -131,21 +121,6 @@ public final class HttpStreamReader {
         }
 
         return new ReadPoller(count).pollBody();
-    }
-
-    private final class ContentSingleBytePoller extends ContentPoller {
-        @Override
-        MethodResult pollBody() {
-            if (stream.getReadable() > 0) {
-                single.clear();
-                stream.read(single);
-                return MethodResult.of(single.get(0) & 0xff);
-            }
-
-            if (stream.isFinished()) return MethodResult.of(false);
-
-            return awaitContent();
-        }
     }
 
     private final class ReadPoller extends ContentPoller {

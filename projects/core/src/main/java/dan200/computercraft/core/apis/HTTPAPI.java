@@ -85,6 +85,8 @@ public class HTTPAPI implements ILuaAPI {
             streaming = false;
         }
 
+        if (streaming && binary) throw new LuaException("Cannot use binary mode with streaming");
+
         var headers = getHeaders(headerTable);
         var timeout = getTimeout(timeoutArg);
 

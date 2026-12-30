@@ -271,7 +271,7 @@ final class HttpRequestHandler extends SimpleChannelInboundHandler<HttpObject> i
         var headers = decodeHeaders();
 
         // Prepare to queue an event
-        var reader = new HttpStreamReader(this, request.address, request.isBinary());
+        var reader = new HttpStreamReader(this, request.address);
         var stream = new HttpResponseHandle(reader, status.code(), status.reasonPhrase(), headers);
 
         if (status.code() >= 200 && status.code() < 400) {
