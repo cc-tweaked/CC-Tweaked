@@ -111,7 +111,6 @@ final class HttpRequestHandler extends SimpleChannelInboundHandler<HttpObject> i
         if (!isActive || request.isClosed()) return;
 
         if (message instanceof HttpResponse response) {
-
             if (request.redirects.get() > 0) {
                 var redirect = getRedirect(response.status(), response.headers());
                 if (redirect != null && !uri.equals(redirect) && request.redirects.getAndDecrement() > 0) {
@@ -130,13 +129,10 @@ final class HttpRequestHandler extends SimpleChannelInboundHandler<HttpObject> i
             responseStatus = response.status();
             responseHeaders.add(response.headers());
 
-            if (streaming) {
-                sendResponseStreamed();
-            }
+            if (streaming) sendResponseStreamed();
         }
 
         if (message instanceof HttpContent content) {
-
             var partial = content.content();
             if (partial.isReadable()) {
                 synchronized (responseBodyLock) {

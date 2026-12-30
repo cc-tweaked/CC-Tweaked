@@ -155,7 +155,7 @@ class TestHttpApi {
             runWithServer { server, _ ->
                 val (_, response, reader) = streaming(server, "/stream")
                 assertRead(
-                    reader.read(Optional.of(70), Optional.empty()),
+                    reader.read(Optional.of(70)),
                     "Hello, world!\n".repeat(5),
                 )
 
@@ -222,7 +222,7 @@ class TestHttpApi {
             runWithServer { server, _ ->
                 val (_, response, reader) = streaming(server, "/stream")
                 assertRead(reader.readLine(Optional.empty()), "Hello, world!")
-                assertRead(reader.read(Optional.of(5), Optional.empty()), "Hello")
+                assertRead(reader.read(Optional.of(5)), "Hello")
                 assertRead(reader.readLine(Optional.of(true)), ", world!\n")
                 reader.close()
                 Reference.reachabilityFence(response)
@@ -266,7 +266,7 @@ class TestHttpApi {
                 var now: Long
                 do {
                     now = System.nanoTime()
-                    reader.read(Optional.of(BANDWIDTH_MESSAGE_SIZE), Optional.empty()).await()
+                    reader.read(Optional.of(BANDWIDTH_MESSAGE_SIZE)).await()
                     read += BANDWIDTH_MESSAGE_SIZE
                 } while (now <= deadline)
 
