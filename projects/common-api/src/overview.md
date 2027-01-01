@@ -9,7 +9,7 @@ Minecraft are available on the CC: Tweaked website:
 
 - [Minecraft 1.20.1](/mc-1.20.x/javadoc/)
 - [Minecraft 1.21.1](/mc-1.21.x/javadoc/)
-- [Minecraft 26.3](/mc-26.3/javadoc/)
+- [Minecraft 26.4](/mc-26.4/javadoc/)
 
 # Quick links
 
